@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gerenciador de Rifa (1–300) — Modal de Números Disponíveis</title>
   <style>
-    :root { --bg-grad-start:#7c3aed; --bg-grad-end:#22d3ee; --card-bg:rgba(255,255,255,0.88); --text-dark:#0f172a; --text-light:#334155; --border:#e2e8f0; --accent:#10b981; --danger:#ef4444; --warning:#f59e0b; --primary1:#6366f1; --primary2:#06b6d4; }
+    :root { --bg-grad-start:#7c3aed; --bg-grad-end:#22d3ee; --card-bg:rgba(255,255,255,0.88); --text-dark:#0f172a; --text-light:#334155; --border:#e2e8f0; --accent:#10b981; --danger:#ef4444; --warning:#f59e0b; --primary1:#6366f1; --primary2:#06b6d4; --input-bg:#ffffff; --modal-bg:#ffffff; --num-bg:#ffffff; --num-text:#0f172a; --group-bg:rgba(0,0,0,.02); }
+    [data-theme="dark"] { --bg-grad-start:#0f172a; --bg-grad-end:#334155; --card-bg:rgba(30,41,59,0.95); --text-dark:#f1f5f9; --text-light:#94a3b8; --border:#475569; --input-bg:#1e293b; --modal-bg:#1e293b; --num-bg:#334155; --num-text:#f1f5f9; --accent:#34d399; --group-bg:rgba(255,255,255,0.05); }
     *{box-sizing:border-box} html,body{height:100%}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Helvetica Neue",Arial,"Noto Sans";color:var(--text-dark);background:linear-gradient(135deg,var(--bg-grad-start),var(--bg-grad-end));background-attachment:fixed}
-    header{padding:24px 20px 8px;text-align:center;color:#fff}
+    header{padding:24px 20px 8px;text-align:center;color:#fff;position:relative}
     header h1{margin:0 0 6px;font-weight:800;letter-spacing:.3px}
     header p{margin:0;opacity:.9}
     .container{max-width:1150px;margin:0 auto;padding:20px}
@@ -16,18 +17,18 @@
     .card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.12);backdrop-filter:blur(6px)}
     h2{font-size:1.25rem;margin:0 0 12px} .muted{color:var(--text-light);font-size:.92rem}
     label{display:block;font-weight:600;margin:10px 0 6px}
-    input[type=text],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);outline:none;background:#fff;color:var(--text-dark)}
+    input[type=text],input[type=number],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);outline:none;background:var(--input-bg);color:var(--text-dark)}
     .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
     button{cursor:pointer;border:none;border-radius:10px;padding:10px 14px;font-weight:700;color:white;background:linear-gradient(135deg,var(--primary1),var(--primary2));box-shadow:0 4px 14px rgba(2,132,199,.35);transition:transform .05s,box-shadow .2s}
     button:hover{box-shadow:0 6px 18px rgba(2,132,199,.45)} button:active{transform:scale(.98)}
-    .btn-outline{background:transparent;color:var(--text-dark);border:1px solid var(--border)}
+    .btn-outline{background:transparent;color:var(--text-dark);border:1px solid var(--border)} [data-theme="dark"] .btn-outline{color:var(--text-dark);border-color:var(--border)}
     .btn-danger{background:linear-gradient(135deg,var(--danger),#dc2626)} .btn-warning{background:linear-gradient(135deg,var(--warning),#f59e0b);color:#111827} .btn-success{background:linear-gradient(135deg,var(--accent),#059669)}
     .table{width:100%;border-collapse:collapse} .table th,.table td{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left} .table th{font-size:.9rem;color:var(--text-light)}
-    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:.82rem;border:1px solid var(--border);background:#fff}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:.82rem;border:1px solid var(--border);background:var(--input-bg)}
     .section-title{display:flex;justify-content:space-between;align-items:baseline}
     .numbers-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:8px}
-    .num{padding:8px 6px;border-radius:10px;font-weight:700;text-align:center;border:1px solid var(--border);background:#fff;position:relative}
-    .num.assigned{color:#111827} .num.available{color:#0f172a;opacity:.25}
+    .num{padding:8px 6px;border-radius:10px;font-weight:700;text-align:center;border:1px solid var(--border);background:var(--num-bg);position:relative}
+    .num.assigned{color:var(--num-text)} .num.available{color:var(--num-text);opacity:.25}
     .num.dimmed{opacity:.22}
     .tooltip{position:absolute;left:50%;top:-8px;transform:translate(-50%,-100%);background:#111827;color:#fff;padding:5px 8px;border-radius:8px;font-size:.75rem;white-space:nowrap;display:none}
     .num:hover .tooltip{display:block}
@@ -36,21 +37,28 @@
     .hidden{display:none !important}
     /* Modal styles */
     .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:1000}
-    .modal{width:min(800px,calc(100% - 40px));background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden}
+    .modal{width:min(800px,calc(100% - 40px));background:var(--modal-bg);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden}
     .modal-header{padding:14px 16px;background:linear-gradient(135deg,var(--primary1),var(--primary2));color:#fff;display:flex;align-items:center;justify-content:space-between}
     .modal-header h3{margin:0;font-size:1.1rem}
     .modal-body{padding:16px}
-    .modal-footer{padding:12px 16px;background:#f8fafc;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+    .modal-footer{padding:12px 16px;background:rgba(0,0,0,0.02);border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
     .pill{display:inline-block;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:999px;padding:6px 10px;margin:4px;font-size:.9rem}
     .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
     .controls input{flex:1}
     .close-x{cursor:pointer;background:transparent;border:none;color:#fff;font-size:1.2rem}
+    .btn-icon{width:1.1em;height:1.1em;fill:currentColor;vertical-align:-0.2em;margin-right:6px}
+    .control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+    .control-group{background:var(--group-bg);padding:12px;border-radius:10px;border:1px solid var(--border);display:flex;flex-direction:column}
+    .control-group label{margin-top:0;margin-bottom:10px;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;color:var(--text-light);font-weight:700}
+    .btn-full{width:100%;display:flex;justify-content:center;align-items:center}
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
   <header>
     <h1>Gerenciador de Rifa</h1>
     <p>Selecione um participante para visualizar. Com "Nenhum" selecionado, tudo fica oculto.</p>
+    <button id="btnThemeToggle" style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.2);border:1px solid rgba(255,255,255,0.4);padding:8px 12px;" title="Alternar Tema">🌙</button>
   </header>
 
   <div class="container">
@@ -59,12 +67,28 @@
         <h2>Seleção de Participante</h2>
         <span class="badge" id="chosenCountBadge">Carregando…</span>
       </div>
+      <div class="row" style="margin-bottom:12px; background:var(--group-bg); padding:10px; border-radius:8px; justify-content:space-between;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label for="priceInput" style="margin:0;white-space:nowrap;">Valor do Número (R$):</label>
+          <input type="number" id="priceInput" value="10.00" step="0.50" style="width:100px;text-align:right;">
+        </div>
+        <div style="font-weight:800; font-size:1.2rem; color:var(--accent);">Total: <span id="totalValueDisplay">R$ 0,00</span></div>
+      </div>
       <label for="globalSelect">Participante</label>
       <select id="globalSelect"></select>
       <p class="muted">Dica: escolha <strong>Nenhum</strong> para ocultar; ao escolher um nome, mostramos apenas os dados desse participante.</p>
 
       <div class="row" style="margin-top:10px">
-        <button id="btnOpenAvailableModal" class="btn-outline">Números disponíveis (globais)</button>
+        <button id="btnOpenAvailableModal" class="btn-outline"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg>Números disponíveis (globais)</button>
+        <button id="btnShowAll" class="btn-outline"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>Mostrar Painel Completo</button>
+      </div>
+
+      <div class="row" style="margin-top:10px; align-items:flex-end;">
+        <div style="flex:0 0 auto;">
+          <label for="searchNumberInput">Buscar dono do número (1-300)</label>
+          <input type="number" id="searchNumberInput" placeholder="Nº" style="width:100px;">
+        </div>
+        <div style="flex:1; font-weight:600; color:var(--text-light); padding-bottom:10px;" id="searchNumberResult"></div>
       </div>
 
       <hr style="margin:14px 0; border:none; border-top:1px solid var(--border);" />
@@ -77,7 +101,7 @@
           <label for="newParticipantNumbers">Números iniciais (opcional)</label>
           <input type="text" id="newParticipantNumbers" placeholder="Ex: 10, 20, 30" />
         </div>
-        <button id="btnAddParticipant" class="btn-success">Adicionar participante</button>
+        <button id="btnAddParticipant" class="btn-success"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Adicionar participante</button>
       </div>
       <p class="muted" id="addPartFeedback"></p>
 
@@ -86,7 +110,7 @@
           <label for="renameInput">Renomear participante (aplica ao selecionado)</label>
           <input type="text" id="renameInput" placeholder="Digite o novo nome" />
         </div>
-        <button id="btnRename" class="btn-warning">Renomear participante</button>
+        <button id="btnRename" class="btn-warning"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Renomear participante</button>
       </div>
       <p class="muted" id="renameFeedback"></p>
 
@@ -99,7 +123,7 @@
           <label for="renameInputDrop">Novo nome (para o selecionado no dropdown)</label>
           <input type="text" id="renameInputDrop" placeholder="Digite o novo nome" />
         </div>
-        <button id="btnRenameDrop" class="btn-warning">Renomear (dropdown)</button>
+        <button id="btnRenameDrop" class="btn-warning"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>Renomear (dropdown)</button>
       </div>
       <p class="muted" id="renameDropFeedback"></p>
 
@@ -108,7 +132,7 @@
           <label for="deleteSelect">Deletar participante</label>
           <select id="deleteSelect"></select>
         </div>
-        <button class="btn-danger" id="btnDelete">Deletar participante</button>
+        <button class="btn-danger" id="btnDelete"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>Deletar participante</button>
       </div>
       <p class="muted" id="deleteFeedback"></p>
     </section>
@@ -120,31 +144,66 @@
           <select id="addMode"><option value="manual">Digitar manualmente (separados por vírgula)</option><option value="auto">Gerar um número disponível automaticamente</option></select>
         </div>
         <div id="manualBlock"><label for="numbersInput">Números escolhidos (1–300, separados por vírgula)</label><input type="text" id="numbersInput" placeholder="Ex.: 10, 12, 26" /></div>
-        <div class="row" style="margin-top:10px"><button id="btnAdd">Adicionar ao selecionado</button><button class="btn-outline" id="btnClear">Limpar campos</button></div>
+        <div class="row" style="margin-top:10px"><button id="btnAdd"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>Adicionar ao selecionado</button><button class="btn-outline" id="btnClear"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>Limpar campos</button></div>
         <p class="muted" id="addFeedback"></p>
       </section>
 
       <section class="card" id="sec-sum">
         <h2>Resumo do participante selecionado</h2>
         <p class="muted" id="sumFeedback"></p>
-        <div class="row" style="margin-top:10px"><button id="btnListAvailable" class="btn-outline">Listar números disponíveis</button></div>
+        <div class="row" style="margin-top:10px"><button id="btnListAvailable" class="btn-outline"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>Listar números disponíveis</button></div>
         <p class="muted" id="availFeedback"></p>
       </section>
 
       <section class="card" id="sec-list">
-        <div class="section-title"><h2>Visualização filtrada</h2>
-          <div class="row">
-            <button class="btn-warning" id="btnExport">💾 Salvar Backup (JSON)</button>
-            <button class="btn-outline" id="btnExportCsvAll">Exportar CSV (todos)</button>
-            <button class="btn-outline" id="btnExportCsvSel">Exportar CSV (selecionado)</button>
-            <button class="btn-success" id="btnExportWhatsapp" style="background:#25D366">WhatsApp</button>
-            <button class="btn-success" id="btnExportWhatsappSold" style="background:#128C7E">WhatsApp (Vendidos)</button>
-            <button class="btn-success" id="btnExportWhatsappAvail" style="background:#34B7F1">WhatsApp (Disponíveis)</button>
-            <button class="btn-outline" id="btnTestDraw">🧪 Testar Sorteio</button>
-            <button class="btn-success" id="btnDrawWinner">🍀 Sortear Ganhador</button>
-            <button class="btn-danger" id="btnReset">Resetar (estado inicial)</button>
-            <button class="btn-outline" id="btnReload">Recarregar Página</button>
+        <div class="section-title" style="margin-bottom:16px"><h2>Painel de Controle</h2></div>
+        
+        <div class="control-grid">
+          <!-- Grupo: Dados -->
+          <div class="control-group">
+            <label>📂 Dados & Backup</label>
+            <div style="display:flex;flex-direction:column;gap:8px;height:100%">
+              <button class="btn-warning btn-full" id="btnExport"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Salvar Backup (JSON)</button>
+              <div style="display:flex;gap:8px;margin-top:auto">
+                <button class="btn-outline" id="btnExportCsvAll" style="flex:1;font-size:.8rem"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>CSV (Todos)</button>
+                <button class="btn-outline" id="btnExportCsvSel" style="flex:1;font-size:.8rem"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>CSV (Sel.)</button>
+              </div>
+            </div>
           </div>
+          <!-- Grupo: WhatsApp -->
+          <div class="control-group">
+            <label>💬 WhatsApp</label>
+            <div style="display:flex;flex-direction:column;gap:8px;height:100%">
+              <button class="btn-success btn-full" id="btnExportWhatsapp" style="background:#25D366"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M16.75 13.96c.25.13.41.2.46.3.06.11.04.61-.21 1.18-.2.56-1.24 1.1-1.7 1.12-.23.01-.71.02-1.49-.36-.79-.38-1.96-1.26-2.96-2.69-1-1.43-1.05-1.74-1.25-2.11-.2-.38-.18-.53.05-.81.22-.27.44-.55.59-.73.15-.18.21-.29.3-.48.08-.18.04-.36-.02-.5-.06-.13-.56-1.35-.77-1.84-.2-.48-.4-.42-.56-.43-.14-.01-.3-.01-.47-.01-.17 0-.44.06-.67.31-.23.25-.89.86-.89 2.1 0 1.24.9 2.44 1.02 2.6.13.17 1.77 2.73 4.31 3.82.6.26 1.08.41 1.45.53.63.19 1.21.16 1.66.1.51-.07 1.54-.63 1.76-1.24.22-.6.22-1.12.15-1.23-.07-.11-.25-.18-.53-.32zM12 2C6.48 2 2 6.48 2 12c0 1.82.48 3.53 1.31 5.02L2 22l5.12-1.35C8.61 21.48 10.26 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18.1c-1.61 0-3.14-.44-4.46-1.2l-.32-.19-3.32.88.89-3.24-.21-.34C3.68 14.69 3.1 13.39 3.1 12c0-4.91 3.99-8.9 8.9-8.9 4.91 0 8.9 3.99 8.9 8.9 0 4.91-3.99 8.9-8.9 8.9z"/></svg>Enviar p/ Selecionado</button>
+              <div style="display:flex;gap:8px;margin-top:auto">
+                <button class="btn-success" id="btnExportWhatsappSold" style="background:#128C7E;flex:1;font-size:.8rem"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M16.75 13.96c.25.13.41.2.46.3.06.11.04.61-.21 1.18-.2.56-1.24 1.1-1.7 1.12-.23.01-.71.02-1.49-.36-.79-.38-1.96-1.26-2.96-2.69-1-1.43-1.05-1.74-1.25-2.11-.2-.38-.18-.53.05-.81.22-.27.44-.55.59-.73.15-.18.21-.29.3-.48.08-.18.04-.36-.02-.5-.06-.13-.56-1.35-.77-1.84-.2-.48-.4-.42-.56-.43-.14-.01-.3-.01-.47-.01-.17 0-.44.06-.67.31-.23.25-.89.86-.89 2.1 0 1.24.9 2.44 1.02 2.6.13.17 1.77 2.73 4.31 3.82.6.26 1.08.41 1.45.53.63.19 1.21.16 1.66.1.51-.07 1.54-.63 1.76-1.24.22-.6.22-1.12.15-1.23-.07-.11-.25-.18-.53-.32zM12 2C6.48 2 2 6.48 2 12c0 1.82.48 3.53 1.31 5.02L2 22l5.12-1.35C8.61 21.48 10.26 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18.1c-1.61 0-3.14-.44-4.46-1.2l-.32-.19-3.32.88.89-3.24-.21-.34C3.68 14.69 3.1 13.39 3.1 12c0-4.91 3.99-8.9 8.9-8.9 4.91 0 8.9 3.99 8.9 8.9 0 4.91-3.99 8.9-8.9 8.9z"/></svg>Vendidos</button>
+                <button class="btn-success" id="btnExportWhatsappAvail" style="background:#34B7F1;flex:1;font-size:.8rem"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M16.75 13.96c.25.13.41.2.46.3.06.11.04.61-.21 1.18-.2.56-1.24 1.1-1.7 1.12-.23.01-.71.02-1.49-.36-.79-.38-1.96-1.26-2.96-2.69-1-1.43-1.05-1.74-1.25-2.11-.2-.38-.18-.53.05-.81.22-.27.44-.55.59-.73.15-.18.21-.29.3-.48.08-.18.04-.36-.02-.5-.06-.13-.56-1.35-.77-1.84-.2-.48-.4-.42-.56-.43-.14-.01-.3-.01-.47-.01-.17 0-.44.06-.67.31-.23.25-.89.86-.89 2.1 0 1.24.9 2.44 1.02 2.6.13.17 1.77 2.73 4.31 3.82.6.26 1.08.41 1.45.53.63.19 1.21.16 1.66.1.51-.07 1.54-.63 1.76-1.24.22-.6.22-1.12.15-1.23-.07-.11-.25-.18-.53-.32zM12 2C6.48 2 2 6.48 2 12c0 1.82.48 3.53 1.31 5.02L2 22l5.12-1.35C8.61 21.48 10.26 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm0 18.1c-1.61 0-3.14-.44-4.46-1.2l-.32-.19-3.32.88.89-3.24-.21-.34C3.68 14.69 3.1 13.39 3.1 12c0-4.91 3.99-8.9 8.9-8.9 4.91 0 8.9 3.99 8.9 8.9 0 4.91-3.99 8.9-8.9 8.9z"/></svg>Disponíveis</button>
+              </div>
+            </div>
+          </div>
+          <!-- Grupo: Sorteio -->
+          <div class="control-group">
+            <label>🍀 Sorteio</label>
+            <div style="display:flex;flex-direction:column;gap:8px;height:100%">
+              <button class="btn-success btn-full" id="btnDrawWinner"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M20.2 2H3.8C2.8 2 2 2.8 2 3.8V6c0 3.1 2.3 5.7 5.3 6 1.3 2.3 3.6 3.9 6.2 4.6v2.4H9v2h6v-2h-4.5v-2.4c2.6-.7 4.9-2.3 6.2-4.6 3-.3 5.3-2.9 5.3-6V3.8c0-1-.8-1.8-1.8-1.8zM4 6V4h3v3.8c0 1.6-.8 3-2 3.9-.6-1.6-1-3.4-1-5.7zm16 0c0 2.3-.4 4.1-1 5.7-1.2-.9-2-2.3-2-3.9V4h3v2z"/></svg>Sortear Ganhador</button>
+              <button class="btn-outline btn-full" id="btnTestDraw" style="margin-top:auto"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M14 12l-4-4V3H9v1H8V3h-1v5l-4 4v8h12v-8zM8 4h1v3H8V4zm-2 8.5l3.5-3.5 3.5 3.5V19H6v-6.5z"/></svg>Testar Animação</button>
+            </div>
+          </div>
+          <!-- Grupo: Sistema -->
+          <div class="control-group" style="border-color:rgba(239,68,68,0.3)">
+            <label style="color:var(--danger)">⚠️ Zona de Perigo</label>
+            <div style="display:flex;flex-direction:column;gap:8px;height:100%">
+              <div style="display:flex;gap:8px"><button class="btn-outline" id="btnReload" style="flex:1;font-size:.8rem"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Recarregar</button><button class="btn-danger" id="btnReset" style="flex:1;font-size:.8rem"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>Resetar</button></div>
+              <button class="btn-danger btn-full" id="btnWipe" style="background:linear-gradient(135deg,#991b1b,#7f1d1d);margin-top:auto"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>Zerar Tudo</button>
+            </div>
+          </div>
+        </div>
+        
+        <hr style="border:0;border-top:1px solid var(--border);margin:20px 0">
+        
+        <div class="section-title"><h2>Lista de Participantes</h2></div>
+        <div style="margin-top:10px; margin-bottom:5px;">
+          <input type="text" id="tableFilterInput" placeholder="🔍 Filtrar tabela por nome..." style="width:100%; max-width:300px;">
         </div>
         <div style="overflow-x:auto;margin-top:8px">
           <table class="table" id="participantsTable">
@@ -155,7 +214,7 @@
         <div style="margin-top:10px"><label>Restaurar Backup (Arquivo ou Texto)</label>
           <div style="margin-bottom:8px"><input type="file" id="importFile" accept=".json" /></div>
           <textarea id="importTextarea" rows="5" placeholder='{"Nome":[1,2,3]}'></textarea>
-          <div class="row" style="margin-top:8px"><button class="btn-success" id="btnImport">Importar</button><button class="btn-outline" id="btnSaveLocal">Salvar no navegador</button><button class="btn-outline" id="btnLoadLocal">Carregar do navegador</button></div>
+          <div class="row" style="margin-top:8px"><button class="btn-success" id="btnImport"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>Importar</button><button class="btn-outline" id="btnSaveLocal"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>Salvar no navegador</button><button class="btn-outline" id="btnLoadLocal"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>Carregar do navegador</button></div>
           <p class="muted" id="importFeedback"></p>
         </div>
       </section>
@@ -164,6 +223,13 @@
         <h2>Mapa dos números (1–300)</h2>
         <p class="muted">Com um participante selecionado, destacamos apenas os números dele; os demais ficam atenuados.</p>
         <div class="numbers-grid" id="numbersGrid"></div>
+      </section>
+
+      <section class="card" id="sec-chart">
+        <h2>Distribuição de Vendas (Top Compradores)</h2>
+        <div style="position:relative; height:350px; width:100%;">
+          <canvas id="distributionChart"></canvas>
+        </div>
       </section>
     </div>
   </div>
@@ -182,14 +248,14 @@
             <option value="asc">Ordenar crescente</option>
             <option value="desc">Ordenar decrescente</option>
           </select>
-          <button class="btn-outline" id="btnCopyList">Copiar lista</button>
-          <button class="btn-outline" id="btnDownloadCsvAvail">Baixar CSV</button>
+          <button class="btn-outline" id="btnCopyList"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Copiar lista</button>
+          <button class="btn-outline" id="btnDownloadCsvAvail"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Baixar CSV</button>
         </div>
         <p class="muted" id="modalInfo"></p>
         <div id="pillContainer"></div>
       </div>
       <div class="modal-footer">
-        <button class="btn-outline" id="btnCloseModalFooter">Fechar</button>
+        <button class="btn-outline" id="btnCloseModalFooter"><svg class="btn-icon" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>Fechar</button>
       </div>
     </div>
   </div>
@@ -208,485 +274,623 @@
   <footer><p><strong>Atenção:</strong> Os dados ficam salvos no navegador deste computador. Para garantir, use o botão "Salvar Backup (JSON)" frequentemente.</p></footer>
 
   <script>
-    const INITIAL_PARTICIPANTS = {
-      'Juliana': [10, 12, 26, 41, 46],
-      'Eduardo': [16, 22, 34, 35, 36, 37, 52, 53, 58, 64, 66, 67, 76, 77, 78, 81, 82, 86, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 102, 103, 104, 105, 106, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 121, 122, 123, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 152, 153, 154, 157, 158, 159, 160, 161, 164, 165, 166, 167, 168, 169, 176, 177, 178, 179, 180, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 197, 198, 199, 207, 208],
-      'Marquinho': [33, 51, 54, 61, 62, 63, 87, 98, 126, 127, 128, 129, 130, 146, 156, 162, 175, 195, 206, 219, 222, 284, 290, 298],
-      'Thais': [8, 13, 14, 21, 29],
-      'Dani': [1, 2, 3, 4, 5, 6, 7, 9, 11, 120],
-      'Amanda': [15, 20, 30, 100, 150],
-      'Layla': [25, 27, 28, 31, 40, 42, 45, 47, 99, 101],
-      'Tati': [18, 56, 125, 220, 300],
-      'Gislaine': [24, 163, 181, 221, 285],
-      'Flavia': [19, 23, 57, 74, 299],
-      'Leticia': [39, 72, 124, 196, 289],
-      'Edna(Marcia)': [71, 107, 149],
-      'Sogra da marcia': [17, 55],
-      'Adriana': [170, 171, 172, 173, 174, 201, 202, 203, 204, 205],
-      'Cris': [32, 38, 43, 44, 48, 49, 50, 59, 60, 65, 68, 69, 70, 73, 75, 79, 80, 84, 85, 93, 147, 148, 151, 155, 200],
-      'Keyla': [211, 215, 227, 230, 295]
+    /**
+     * ==========================================
+     * ARQUITETURA MVC (Model - View - Controller)
+     * ==========================================
+     */
+
+    // --- CONSTANTES E UTILITÁRIOS ---
+    const CONSTANTS = {
+      TOTAL_NUMBERS: 300,
+      INITIAL_PARTICIPANTS: {
+        'Juliana': [10, 12, 26, 41, 46],
+        'Eduardo': [16, 22, 34, 35, 36, 37, 52, 53, 58, 64, 66, 67, 76, 77, 78, 81, 82, 86, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 102, 103, 104, 105, 106, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 121, 122, 123, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 152, 153, 154, 157, 158, 159, 160, 161, 164, 165, 166, 167, 168, 169, 176, 177, 178, 179, 180, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 197, 198, 199, 207, 208],
+        'Marquinho': [33, 51, 54, 61, 62, 63, 87, 98, 126, 127, 128, 129, 130, 146, 156, 162, 175, 195, 206, 219, 222, 284, 290, 298],
+        'Thais': [8, 13, 14, 21, 29],
+        'Dani': [1, 2, 3, 4, 5, 6, 7, 9, 11, 120],
+        'Amanda': [15, 20, 30, 100, 150],
+        'Layla': [25, 27, 28, 31, 40, 42, 45, 47, 99, 101],
+        'Tati': [18, 56, 125, 220, 300],
+        'Gislaine': [24, 163, 181, 221, 285],
+        'Flavia': [19, 23, 57, 74, 299],
+        'Leticia': [39, 72, 124, 196, 289],
+        'Edna(Marcia)': [71, 107, 149],
+        'Sogra da marcia': [17, 55],
+        'Adriana': [170, 171, 172, 173, 174, 201, 202, 203, 204, 205],
+        'Cris': [32, 38, 43, 44, 48, 49, 50, 59, 60, 65, 68, 69, 70, 73, 75, 79, 80, 84, 85, 93, 147, 148, 151, 155, 200],
+        'Keyla': [211, 215, 227, 230, 295],
+        'margô': [240, 260],
+        'Paula': [257, 259, 261, 292, 296],
+        'Denise': [268]
+      }
     };
 
-    let participants = {};
-    let numberToOwner = new Map();
-    let selectedName = '';
+    const Utils = {
+      clampRange: (num) => Number.isInteger(num) && num >= 1 && num <= CONSTANTS.TOTAL_NUMBERS,
+      deepCopy: (obj) => JSON.parse(JSON.stringify(obj)),
+      parseNumbersInput: (text) => { if(!text) return []; return text.split(',').map(s=>s.trim()).filter(Boolean).map(Number).filter(n=>!Number.isNaN(n)).sort((a,b)=>a-b); },
+      colorForName: (name) => { let hash=0; for(let i=0;i<name.length;i++){ hash=name.charCodeAt(i)+((hash<<5)-hash);} const hue=Math.abs(hash)%360; return `hsl(${hue},80%,70%)`; },
+      escapeRegex: (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    };
 
-    const clampRange = (num) => Number.isInteger(num) && num >= 1 && num <= 300;
-    const deepCopy = (obj) => JSON.parse(JSON.stringify(obj));
+    // --- MODEL (Dados e Lógica de Negócio) ---
+    class RifaModel {
+      constructor() {
+        this.participants = {};
+        this.numberToOwner = new Map();
+        this.selectedName = '';
+        this.price = 10.00;
+        this.theme = 'light';
+        this.forceShowMainGrid = false;
+      }
 
-    function rebuildOwnerMap(){
-      numberToOwner.clear();
-      Object.entries(participants).forEach(([name, nums]) => {
-        [...new Set(nums)].sort((a,b)=>a-b).forEach(n => numberToOwner.set(n, name));
-      });
+      load() {
+        const saved = localStorage.getItem('rifa.participants');
+        if(saved){ try{ const obj=JSON.parse(saved); if(obj&&typeof obj==='object') this.participants=obj; else this.participants=Utils.deepCopy(CONSTANTS.INITIAL_PARTICIPANTS);} catch{ this.participants=Utils.deepCopy(CONSTANTS.INITIAL_PARTICIPANTS);} }
+        else { this.participants = Utils.deepCopy(CONSTANTS.INITIAL_PARTICIPANTS); this.save(); }
+        
+        const savedPrice = localStorage.getItem('rifa.price');
+        if(savedPrice) this.price = parseFloat(savedPrice);
+        
+        const savedTheme = localStorage.getItem('rifa.theme');
+        if(savedTheme) this.theme = savedTheme;
+        
+        this.rebuildMap();
+      }
+
+      save() { try{ localStorage.setItem('rifa.participants', JSON.stringify(this.participants)); }catch(e){console.error(e);} }
+      saveSettings() { localStorage.setItem('rifa.price', this.price); localStorage.setItem('rifa.theme', this.theme); }
+
+      rebuildMap() {
+        this.numberToOwner.clear();
+        Object.entries(this.participants).forEach(([name, nums]) => {
+          [...new Set(nums)].sort((a,b)=>a-b).forEach(n => this.numberToOwner.set(n, name));
+        });
+      }
+
+      addParticipant(name, numbers = []) {
+        if(this.participants.hasOwnProperty(name)) return false;
+        this.participants[name] = numbers;
+        this.rebuildMap(); this.save();
+        return true;
+      }
+
+      deleteParticipant(name) {
+        if(!this.participants.hasOwnProperty(name)) return false;
+        delete this.participants[name];
+        if(this.selectedName === name) this.selectedName = '';
+        this.rebuildMap(); this.save();
+        return true;
+      }
+
+      renameParticipant(oldName, newName) {
+        if(!this.participants.hasOwnProperty(oldName) || this.participants.hasOwnProperty(newName)) return false;
+        const nums = this.participants[oldName];
+        delete this.participants[oldName];
+        this.participants[newName] = nums;
+        if(this.selectedName === oldName) this.selectedName = newName;
+        this.rebuildMap(); this.save();
+        return true;
+      }
+
+      addNumbersToParticipant(name, newNumbers) {
+        if(!this.participants[name]) return false;
+        const current = this.participants[name];
+        this.participants[name] = Array.from(new Set([...current, ...newNumbers])).sort((a,b)=>a-b);
+        this.rebuildMap(); this.save();
+        return true;
+      }
+
+      removeNumberFromOwner(owner, number) {
+        if(this.participants[owner]) {
+          this.participants[owner] = this.participants[owner].filter(n => n !== number);
+          this.rebuildMap(); this.save();
+        }
+      }
+
+      reset() { this.participants = Utils.deepCopy(CONSTANTS.INITIAL_PARTICIPANTS); this.rebuildMap(); this.save(); }
+      wipe() { this.participants = {}; this.selectedName = ''; this.rebuildMap(); this.save(); }
+
+      getAvailableNumbers() {
+        const available = [];
+        for(let i=1; i<=CONSTANTS.TOTAL_NUMBERS; i++) { if(!this.numberToOwner.has(i)) available.push(i); }
+        return available;
+      }
+      
+      assignRandomAvailable() {
+        const avail = this.getAvailableNumbers();
+        if(avail.length === 0) return null;
+        return avail[Math.floor(Math.random() * avail.length)];
+      }
     }
-    function updateChosenCountBadge(){
-      document.getElementById('chosenCountBadge').textContent = `Total de números escolhidos: ${numberToOwner.size} de 300`;
-    }
-    function colorForName(name){ let hash=0; for(let i=0;i<name.length;i++){ hash=name.charCodeAt(i)+((hash<<5)-hash);} const hue=Math.abs(hash)%360; return `hsl(${hue},80%,70%)`; }
-    function assignSingleAvailableNumber(){ const chosen=new Set([...numberToOwner.keys()]); const available=[]; for(let i=1;i<=300;i++){ if(!chosen.has(i)) available.push(i);} if(available.length===0) return null; return available[Math.floor(Math.random()*available.length)]; }
-    function parseNumbersInput(text){ if(!text) return []; return text.split(',').map(s=>s.trim()).filter(Boolean).map(Number).filter(n=>!Number.isNaN(n)).sort((a,b)=>a-b); }
 
-    function showOrHideMainGrid(){
-      const grid = document.getElementById('mainGrid');
-      if(!selectedName || selectedName==='') { grid.classList.add('hidden'); } else { grid.classList.remove('hidden'); }
-    }
+    // --- VIEW (Interface e DOM) ---
+    class RifaView {
+      constructor() {
+        this.elements = {
+          globalSelect: document.getElementById('globalSelect'),
+          deleteSelect: document.getElementById('deleteSelect'),
+          renameSelect: document.getElementById('renameSelect'),
+          numbersGrid: document.getElementById('numbersGrid'),
+          participantsTableBody: document.querySelector('#participantsTable tbody'),
+          chosenCountBadge: document.getElementById('chosenCountBadge'),
+          totalValueDisplay: document.getElementById('totalValueDisplay'),
+          priceInput: document.getElementById('priceInput'),
+          sumFeedback: document.getElementById('sumFeedback'),
+          mainGrid: document.getElementById('mainGrid'),
+          themeBtn: document.getElementById('btnThemeToggle')
+        };
+        this.audioCtx = null;
+        this.chartInstance = null;
+        this.confettiCtx = null;
+        this.confettiAnimId = null;
+      }
 
-    function addToSelected(mode, manualNumbers){
-      const feedback = document.getElementById('addFeedback'); feedback.textContent='';
-      if(!selectedName){ feedback.textContent='Selecione um participante primeiro.'; return; }
-      let numbersToProcess = [];
-      if (mode==='manual'){
-        numbersToProcess = manualNumbers; if(numbersToProcess.length===0){ feedback.textContent='Modo manual sem números válidos.'; return; }
-      } else if (mode==='auto'){
-        const gen = assignSingleAvailableNumber(); if(gen===null){ feedback.textContent='Não há números disponíveis.'; return; } numbersToProcess=[gen]; feedback.textContent=`Número ${gen} gerado e atribuído automaticamente.`;
-      } else { feedback.textContent='Opção inválida.'; return; }
+      initTheme(theme) {
+        if(theme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); this.elements.themeBtn.textContent='☀️'; }
+        else { document.documentElement.removeAttribute('data-theme'); this.elements.themeBtn.textContent='🌙'; }
+      }
 
-      const validForThis = [];
-      for(const num of numbersToProcess){
-        if(!clampRange(num)) continue;
-        if(numberToOwner.has(num)){
-          const currentOwner = numberToOwner.get(num);
-          if(currentOwner===selectedName){ validForThis.push(num); }
-          else if(confirm(`Número ${num} já é de \"${currentOwner}\". Transferir para \"${selectedName}\"?`)){
-            participants[currentOwner] = (participants[currentOwner]||[]).filter(n=>n!==num);
-            numberToOwner.set(num, selectedName); validForThis.push(num);
+      renderAll(model) {
+        this.populateSelects(model);
+        this.renderGrid(model);
+        this.renderTable(model);
+        this.updateSummary(model);
+        this.updateBadges(model);
+        this.toggleMainGrid(model.selectedName, model.forceShowMainGrid);
+        this.renderChart(model);
+        this.elements.priceInput.value = model.price.toFixed(2);
+      }
+
+      toggleMainGrid(hasSelection, forceShow) {
+        if(!hasSelection && !forceShow) this.elements.mainGrid.classList.add('hidden');
+        else this.elements.mainGrid.classList.remove('hidden');
+        
+        const btn = document.getElementById('btnShowAll');
+        if(btn) {
+          if(forceShow) btn.innerHTML = '<svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>Ocultar Painel';
+          else btn.innerHTML = '<svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>Mostrar Painel Completo';
+        }
+      }
+
+      updateBadges(model) {
+        const count = model.numberToOwner.size;
+        const total = count * model.price;
+        this.elements.chosenCountBadge.textContent = `Total de números escolhidos: ${count} de ${CONSTANTS.TOTAL_NUMBERS}`;
+        this.elements.totalValueDisplay.textContent = total.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+      }
+
+      populateSelects(model) {
+        const names = Object.keys(model.participants).sort((a,b)=>a.localeCompare(b));
+        const opts = ['<option value="">Nenhum</option>', ...names.map(n=>`<option value="${n}">${n}</option>`)].join('');
+        
+        this.elements.globalSelect.innerHTML = opts.replace('Nenhum', 'Nenhum (selecionar)');
+        this.elements.deleteSelect.innerHTML = opts;
+        this.elements.renameSelect.innerHTML = opts;
+
+        this.elements.globalSelect.value = model.selectedName || '';
+        if(model.selectedName && names.includes(model.selectedName)) {
+          this.elements.deleteSelect.value = model.selectedName;
+          this.elements.renameSelect.value = model.selectedName;
+        }
+      }
+
+      renderGrid(model) {
+        this.elements.numbersGrid.innerHTML = '';
+        for(let i=1; i<=CONSTANTS.TOTAL_NUMBERS; i++){
+          const owner = model.numberToOwner.get(i);
+          const div = document.createElement('div');
+          const isSelected = model.selectedName && owner === model.selectedName;
+          div.className = 'num ' + (owner ? 'assigned' : 'available') + (!isSelected && model.selectedName ? ' dimmed' : '');
+          div.textContent = i;
+          if(owner){
+            div.style.background = Utils.colorForName(owner);
+            const tip = document.createElement('div'); tip.className='tooltip'; tip.textContent=owner; div.appendChild(tip);
           }
-        } else { validForThis.push(num); numberToOwner.set(num, selectedName); }
-      }
-      if(validForThis.length===0){ feedback.textContent='Nenhum número válido foi adicionado/transferido.'; return; }
-      participants[selectedName] = Array.from(new Set([...(participants[selectedName]||[]), ...validForThis])).sort((a,b)=>a-b);
-
-      rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary();
-      try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); }catch{}
-      feedback.textContent = `Adicionados ao participante \"${selectedName}\": [${validForThis.join(', ')}].`;
-    }
-
-    function updateSelectedSummary(){
-      const fb = document.getElementById('sumFeedback');
-      if(!selectedName){ fb.textContent='Selecione um participante acima.'; return; }
-      const nums = participants[selectedName] || []; const total = nums.reduce((acc,n)=>acc+n,0);
-      fb.textContent = `Participante: ${selectedName} | Números: [${nums.join(', ')}] | Soma: ${total}`;
-    }
-
-    function computeAvailableNumbers(){
-      const chosen = new Set([...numberToOwner.keys()]);
-      const available = [];
-      for(let i=1;i<=300;i++){ if(!chosen.has(i)) available.push(i); }
-      return available;
-    }
-
-    function listAvailableNumbers(){
-      const available = computeAvailableNumbers();
-      const fb=document.getElementById('availFeedback');
-      const count=available.length; if(count===0){ fb.textContent='Todos os números foram escolhidos!'; return; }
-      fb.textContent = `Números disponíveis: ${count} de 300.`; if(count<20){ fb.textContent += ` Restantes: [${available.join(', ')}]`; }
-    }
-
-    // ===== Modal logic =====
-    function openModal(){ document.getElementById('modalBackdrop').style.display='flex'; renderModalList(); }
-    function closeModal(){ document.getElementById('modalBackdrop').style.display='none'; }
-    function escapeRegex(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-    function renderModalList(){
-      const pills = document.getElementById('pillContainer'); const info = document.getElementById('modalInfo'); const filterRaw = document.getElementById('filterInput').value.trim(); const order = document.getElementById('sortSelect').value;
-      let avail = computeAvailableNumbers();
-      if(filterRaw){ const safe = escapeRegex(filterRaw); const re = new RegExp(safe); avail = avail.filter(n => re.test(String(n))); }
-      avail.sort((a,b)=> order==='asc' ? a-b : b-a);
-      pills.innerHTML='';
-      info.textContent = `Disponíveis: ${avail.length} de 300.`;
-      if(avail.length===0){ pills.innerHTML='<p class="muted">Nenhum número disponível.</p>'; return; }
-      const frag = document.createDocumentFragment();
-      avail.forEach(n => { const sp = document.createElement('span'); sp.className='pill'; sp.textContent=n; frag.appendChild(sp); });
-      pills.appendChild(frag);
-    }
-    async function copyModalList(){
-      const pills = [...document.querySelectorAll('#pillContainer .pill')].map(el=>el.textContent);
-      const text = pills.join(', ');
-      try{ await navigator.clipboard.writeText(text); alert('Lista copiada para a área de transferência.'); } catch{ alert('Não foi possível copiar.'); }
-    }
-    function downloadModalCsv(){
-      const pills = [...document.querySelectorAll('#pillContainer .pill')].map(el=>el.textContent);
-      const rows = [['Numero'], ...pills.map(v=>[v])];
-      const csv = rows.map(r => r.join(',')).join('\n');
-      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href=url; a.download='numeros_disponiveis.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    }
-
-    function exportCSVAll(){
-      const rows = [['Participante','Quantidade','Soma','Números']];
-      const entries = Object.entries(participants).sort((a,b)=>a[0].localeCompare(b[0]));
-      for(const [name, nums] of entries){
-        const qtd = nums.length; const soma = nums.reduce((a,b)=>a+b,0);
-        rows.push([name, String(qtd), String(soma), nums.join(', ')]);
-      }
-      const csv = rows.map(r => r.map(field => '"'+String(field).replace(/"/g,'""')+'"').join(',')).join('\n');
-      const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href=url; a.download='rifa_participants_all.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    }
-
-    function exportCSVSelected(){
-      if(!selectedName){ alert('Selecione um participante para exportar CSV.'); return; }
-      const nums = participants[selectedName] || []; const qtd = nums.length; const soma = nums.reduce((a,b)=>a+b,0);
-      const rows = [['Participante','Quantidade','Soma','Números'], [selectedName, String(qtd), String(soma), nums.join(', ')]];
-      const csv = rows.map(r => r.map(field => '"'+String(field).replace(/"/g,'""')+'"').join(',')).join('\n');
-      const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href=url; a.download=`rifa_${selectedName}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-    }
-
-    function exportWhatsApp(){
-      if(!selectedName){ alert('Selecione um participante para enviar via WhatsApp.'); return; }
-      const nums = participants[selectedName] || [];
-      const text = `Olá *${selectedName}*! 👋\n\nSeus números da Rifa são: *${nums.join(', ')}*.\n\nBoa sorte! 🍀`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-    }
-
-    function exportWhatsAppSold(){
-      const soldNumbers = Array.from(numberToOwner.keys()).sort((a,b)=>a-b);
-      if(soldNumbers.length === 0){ alert('Nenhum número vendido ainda.'); return; }
-      const text = `📋 *Relatório de Números Vendidos* 📋\n\nTotal: ${soldNumbers.length}\nNúmeros: ${soldNumbers.join(', ')}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-    }
-
-    function exportWhatsAppAvail(){
-      const available = computeAvailableNumbers();
-      if(available.length === 0){ alert('Todos os números foram vendidos!'); return; }
-      const text = `🎟️ *Números Disponíveis na Rifa* 🎟️\n\nTotal: ${available.length}\nNúmeros: ${available.join(', ')}\n\nGaranta o seu! 🍀`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-    }
-
-    function exportJSON(){ const dataStr=JSON.stringify(participants,null,2); const blob=new Blob([dataStr],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='rifa_participants.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
-
-    function importJSONFromTextarea(){ const text=document.getElementById('importTextarea').value; const fb=document.getElementById('importFeedback'); fb.textContent='';
-      try{ const obj=JSON.parse(text); if(!obj||typeof obj!=='object'){ fb.textContent='JSON inválido.'; return; }
-        for(const [name, nums] of Object.entries(obj)){ if(!Array.isArray(nums)){ fb.textContent=`Participante \"${name}\" não possui array de números.`; return; } for(const n of nums){ if(!clampRange(n)){ fb.textContent=`Número inválido ${n} em \"${name}\".`; return; } } }
-        participants=obj; rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary();
-        try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); fb.textContent='JSON importado e salvo no navegador.'; }catch{ fb.textContent='JSON importado (falha ao salvar no navegador).'; }
-      }catch(e){ fb.textContent='Erro ao analisar JSON.'; }
-    }
-
-    function saveToLocal(){ try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); document.getElementById('importFeedback').textContent='Dados salvos no navegador.'; }catch{ document.getElementById('importFeedback').textContent='Não foi possível salvar no navegador.'; } }
-    function loadFromLocal(){ const fb=document.getElementById('importFeedback'); const data=localStorage.getItem('rifa.participants'); if(!data){ fb.textContent='Nada salvo no navegador.'; return; }
-      try{ const obj=JSON.parse(data); if(obj&&typeof obj==='object'){ participants=obj; rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary(); fb.textContent='Dados carregados do navegador.'; } else { fb.textContent='Formato inválido nos dados salvos.'; } }catch{ fb.textContent='Erro ao ler JSON salvo.'; }
-    }
-    function resetToInitial(){ if(!confirm('Resetar para o estado inicial gravado?')) return; participants=deepCopy(INITIAL_PARTICIPANTS); rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary(); try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); }catch{} document.getElementById('importFeedback').textContent='Reset concluído e salvo.'; }
-
-    function renameSelected(){
-      const fb = document.getElementById('renameFeedback'); fb.textContent='';
-      const newName = (document.getElementById('renameInput').value || '').trim();
-      if(!selectedName){ fb.textContent='Selecione um participante primeiro.'; return; }
-      if(!newName){ fb.textContent='Digite um novo nome válido.'; return; }
-      if(newName === selectedName){ fb.textContent='O novo nome é igual ao atual.'; return; }
-      if(participants.hasOwnProperty(newName)){ fb.textContent='Já existe um participante com esse nome.'; return; }
-      const ok = confirm(`Renomear "${selectedName}" para "${newName}"?`);
-      if(!ok){ fb.textContent='Renomeação cancelada.'; return; }
-      const nums = participants[selectedName] || [];
-      delete participants[selectedName];
-      participants[newName] = nums;
-      numberToOwner.forEach((owner, num) => { if(owner === selectedName) numberToOwner.set(num, newName); });
-      selectedName = newName;
-      rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary();
-      try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); fb.textContent='Participante renomeado com sucesso.'; }catch{ fb.textContent='Participante renomeado (falha ao salvar no navegador).'; }
-      document.getElementById('renameInput').value='';
-    }
-
-    function renameByDropdown(){
-      const fb = document.getElementById('renameDropFeedback'); fb.textContent='';
-      const fromName = document.getElementById('renameSelect').value;
-      const newName = (document.getElementById('renameInputDrop').value || '').trim();
-      if(!fromName){ fb.textContent='Escolha um participante no dropdown.'; return; }
-      if(!newName){ fb.textContent='Digite um novo nome válido.'; return; }
-      if(newName === fromName){ fb.textContent='O novo nome é igual ao atual.'; return; }
-      if(participants.hasOwnProperty(newName)){ fb.textContent='Já existe um participante com esse nome.'; return; }
-      const ok = confirm(`Renomear "${fromName}" para "${newName}"?`);
-      if(!ok){ fb.textContent='Renomeação cancelada.'; return; }
-      const nums = participants[fromName] || [];
-      delete participants[fromName];
-      participants[newName] = nums;
-      numberToOwner.forEach((owner, num) => { if(owner === fromName) numberToOwner.set(num, newName); });
-      if(selectedName === fromName){ selectedName = newName; }
-      rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary();
-      try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); fb.textContent='Participante renomeado com sucesso (dropdown).'; }catch{ fb.textContent='Renomeado (falha ao salvar no navegador).'; }
-      document.getElementById('renameInputDrop').value='';
-    }
-
-    function deleteParticipant(name){ const fb=document.getElementById('deleteFeedback'); fb.textContent=''; if(!name||!participants.hasOwnProperty(name)){ fb.textContent='Participante não encontrado.'; return; } const nums=participants[name]||[]; const ok=confirm(`Deletar \"${name}\" e seus números (${nums.length})?`); if(!ok) return; for(const n of nums){ if(numberToOwner.has(n)) numberToOwner.delete(n);} delete participants[name]; if(selectedName===name) selectedName=''; rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary(); try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); fb.textContent='Participante deletado com sucesso.'; }catch{ fb.textContent='Participante deletado (falha ao salvar no navegador).'; } showOrHideMainGrid(); }
-
-    let audioCtx = null;
-    function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
-
-    function playDrumRoll(durationMs) {
-      try {
-        initAudio();
-        const t = audioCtx.currentTime;
-        const dur = durationMs / 1000;
-        const bufferSize = audioCtx.sampleRate * dur;
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
-        
-        const noise = audioCtx.createBufferSource();
-        noise.buffer = buffer;
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(100, t);
-        filter.frequency.linearRampToValueAtTime(600, t + dur);
-        const gain = audioCtx.createGain();
-        gain.gain.setValueAtTime(0.1, t);
-        gain.gain.exponentialRampToValueAtTime(0.8, t + dur - 0.1);
-        gain.gain.linearRampToValueAtTime(0, t + dur);
-        
-        noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-        noise.start();
-      } catch(e) { console.warn('Audio error', e); }
-    }
-
-    function playVictory() {
-      try {
-        initAudio();
-        const t = audioCtx.currentTime;
-        [523.25, 659.25, 783.99, 1046.50].forEach(freq => {
-          const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
-          osc.frequency.value = freq; osc.type = 'triangle';
-          g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
-          osc.connect(g); g.connect(audioCtx.destination);
-          osc.start(); osc.stop(t + 1.5);
-        });
-      } catch(e) {}
-    }
-
-    // Confetti Logic
-    let confettiCtx = null;
-    let confettiAnimId = null;
-    const confettiParticles = [];
-    
-    function startConfetti() {
-      const canvas = document.getElementById('confettiCanvas');
-      if(!canvas) return;
-      confettiCtx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      
-      const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4CAF50', '#8BC34A', '#CDDC39', '#FFEB3B', '#FFC107', '#FF9800', '#FF5722'];
-      
-      confettiParticles.length = 0;
-      for(let i=0; i<300; i++){
-        confettiParticles.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height - canvas.height, r: Math.random()*6+4, d: Math.random()*300+10, color: colors[Math.floor(Math.random()*colors.length)], tilt: Math.floor(Math.random()*10)-10, tiltAngleIncremental: Math.random()*0.07+0.05, tiltAngle: 0 });
-      }
-      
-      function render(){
-        confettiCtx.clearRect(0,0,canvas.width,canvas.height);
-        confettiParticles.forEach((p,i) => {
-          p.tiltAngle += p.tiltAngleIncremental; p.y += (Math.cos(p.d) + 3 + p.r/2)/2; p.tilt = Math.sin(p.tiltAngle - i/3)*15;
-          confettiCtx.beginPath(); confettiCtx.lineWidth = p.r; confettiCtx.strokeStyle = p.color; confettiCtx.moveTo(p.x + p.tilt + p.r/2, p.y); confettiCtx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r/2); confettiCtx.stroke();
-          if(p.y > canvas.height) confettiParticles[i] = { ...p, x: Math.random()*canvas.width, y: -10 };
-        });
-        confettiAnimId = requestAnimationFrame(render);
-      }
-      render();
-    }
-    function stopConfetti(){ if(confettiAnimId) cancelAnimationFrame(confettiAnimId); confettiAnimId = null; const canvas = document.getElementById('confettiCanvas'); if(canvas && confettiCtx) confettiCtx.clearRect(0,0,canvas.width,canvas.height); }
-
-    function performDraw(isTest = false){
-      const soldNumbers = Array.from(numberToOwner.keys());
-      if(soldNumbers.length === 0){ alert('Nenhum número vendido ainda.'); return; }
-      
-      stopConfetti();
-      const overlay = document.getElementById('drawOverlay');
-      const numDisplay = document.getElementById('drawNumber');
-      const nameDisplay = document.getElementById('drawName');
-      const closeBtn = document.getElementById('closeDraw');
-      const title = overlay.querySelector('h2');
-      
-      overlay.style.display = 'flex';
-      closeBtn.style.display = 'none';
-      title.textContent = isTest ? 'Testando Sorteio...' : 'Sorteando...';
-      nameDisplay.textContent = '';
-      numDisplay.style.transform = 'scale(1)';
-      numDisplay.style.color = 'var(--accent)';
-      
-      let duration = 3000; 
-      let intervalTime = 50;
-      let elapsed = 0;
-      
-      playDrumRoll(duration);
-      const interval = setInterval(() => {
-        const randNum = soldNumbers[Math.floor(Math.random() * soldNumbers.length)];
-        numDisplay.textContent = randNum;
-        elapsed += intervalTime;
-        
-        if(elapsed >= duration){
-          clearInterval(interval);
-          playVictory();
-          startConfetti();
-          const winnerNum = soldNumbers[Math.floor(Math.random() * soldNumbers.length)];
-          const winnerName = numberToOwner.get(winnerNum);
-          
-          numDisplay.textContent = winnerNum;
-          numDisplay.style.color = '#fbbf24'; // Gold
-          numDisplay.style.transform = 'scale(1.3)';
-          numDisplay.style.transition = 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-          
-          nameDisplay.textContent = isTest ? `Teste: ${winnerName}` : `Ganhador(a): ${winnerName}`;
-          title.textContent = isTest ? '🧪 Teste Concluído 🧪' : '🎉 Temos um Vencedor! 🎉';
-          closeBtn.style.display = 'block';
+          this.elements.numbersGrid.appendChild(div);
         }
-      }, intervalTime);
-    }
+      }
 
-    function addNewParticipant(){
-      const input = document.getElementById('newParticipantInput');
-      const numsInput = document.getElementById('newParticipantNumbers');
-      const fb = document.getElementById('addPartFeedback');
-      const name = (input.value || '').trim();
-      const numsText = (numsInput.value || '').trim();
-      fb.textContent='';
-      if(!name){ fb.textContent='Digite um nome válido.'; return; }
-      if(participants.hasOwnProperty(name)){ fb.textContent='Este participante já existe.'; return; }
-      
-      let initialNums = [];
-      if(numsText){
-        initialNums = parseNumbersInput(numsText).filter(clampRange);
-        const conflicts = [];
-        for(const n of initialNums){
-          if(numberToOwner.has(n)) conflicts.push({num: n, owner: numberToOwner.get(n)});
+      renderTable(model, filterText = '') {
+        this.elements.participantsTableBody.innerHTML = '';
+        let entries = Object.entries(model.participants).sort((a,b)=>a[0].localeCompare(b[0]));
+        
+        if(model.selectedName) entries = entries.filter(([n])=>n===model.selectedName);
+        else if(filterText) entries = entries.filter(([n])=>n.toLowerCase().includes(filterText.toLowerCase()));
+
+        entries.forEach(([name, nums], i) => {
+          const sum = nums.reduce((a,b)=>a+b,0);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${i+1}</td>
+            <td>${name}</td>
+            <td>[${nums.join(', ')}]</td>
+            <td>${sum}</td>
+            <td class="actions"><button class="btn-danger" title="Deletar" data-delete="${name}"><svg class="btn-icon" viewBox="0 0 24 24" style="margin-right:0"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></td>
+          `;
+          this.elements.participantsTableBody.appendChild(tr);
+        });
+      }
+
+      updateSummary(model) {
+        if(!model.selectedName){ this.elements.sumFeedback.textContent='Selecione um participante acima.'; return; }
+        const nums = model.participants[model.selectedName] || [];
+        const total = nums.reduce((acc,n)=>acc+n,0);
+        this.elements.sumFeedback.textContent = `Participante: ${model.selectedName} | Números: [${nums.join(', ')}] | Soma: ${total}`;
+      }
+
+      renderChart(model) {
+        const ctx = document.getElementById('distributionChart');
+        if(!ctx) return;
+        
+        const entries = Object.entries(model.participants)
+          .map(([name, nums]) => ({ name, count: nums.length }))
+          .filter(e => e.count > 0)
+          .sort((a,b) => b.count - a.count);
+        
+        if(entries.length === 0) {
+          if(this.chartInstance) { this.chartInstance.destroy(); this.chartInstance = null; }
+          return;
         }
-        if(conflicts.length > 0){
-          const msg = `Alguns números já possuem dono:\n` + conflicts.map(c => `${c.num} (${c.owner})`).join(', ') + `\n\nDeseja transferi-los para ${name}?`;
-          if(!confirm(msg)){ fb.textContent='Operação cancelada (conflito de números).'; return; }
-          conflicts.forEach(c => {
-            const owner = c.owner;
-            if(participants[owner]) participants[owner] = participants[owner].filter(x => x !== c.num);
+
+        const labels = entries.map(e => e.name);
+        const data = entries.map(e => e.count);
+        const bgColors = labels.map(name => Utils.colorForName(name));
+
+        const centerTextPlugin = {
+          id: 'centerText',
+          afterDraw: (chart) => {
+            if (chart.config.type !== 'doughnut' || chart.data.datasets[0].data.length === 0) return;
+            const { ctx, width, height } = chart;
+            
+            ctx.restore();
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+            // Main text (sold count)
+            const soldCount = model.numberToOwner.size;
+            let fontSize = (height / 100).toFixed(2);
+            ctx.font = `bold ${fontSize}em sans-serif`;
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
+            ctx.fillText(`${soldCount}`, width / 2, height / 2 - 10);
+            
+            // Sub text
+            fontSize = (height / 250).toFixed(2);
+            ctx.font = `${fontSize}em sans-serif`;
+            ctx.fillStyle = isDark ? '#94a3b8' : '#334155';
+            ctx.fillText(`de ${CONSTANTS.TOTAL_NUMBERS} vendidos`, width / 2, height / 2 + 15);
+            
+            ctx.save();
+          }
+        };
+
+        if(this.chartInstance) {
+          this.chartInstance.data.labels = labels;
+          this.chartInstance.data.datasets[0].data = data;
+          this.chartInstance.data.datasets[0].backgroundColor = bgColors;
+          this.chartInstance.update();
+        } else {
+          this.chartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: { labels: labels, datasets: [{ data: data, backgroundColor: bgColors, borderWidth: 1 }] },
+            options: { 
+              responsive: true, 
+              maintainAspectRatio: false, 
+              plugins: { legend: { position: 'right' } },
+              cutout: '70%'
+            },
+            plugins: [centerTextPlugin]
           });
         }
       }
 
-      participants[name] = initialNums;
-      rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects();
-      try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); fb.textContent='Participante adicionado com sucesso.'; }catch{ fb.textContent='Participante adicionado (falha ao salvar no navegador).'; }
-      selectedName = name; document.getElementById('globalSelect').value = name; input.value=''; numsInput.value='';
-      refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary(); showOrHideMainGrid();
+      // --- Efeitos Visuais (Áudio e Confete) ---
+      initAudio() { if (!this.audioCtx) this.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (this.audioCtx.state === 'suspended') this.audioCtx.resume(); }
+      playDrumRoll(durationMs) {
+        try { this.initAudio(); const t=this.audioCtx.currentTime; const dur=durationMs/1000; const buf=this.audioCtx.createBuffer(1,this.audioCtx.sampleRate*dur,this.audioCtx.sampleRate); const d=buf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1); const n=this.audioCtx.createBufferSource(); n.buffer=buf; const f=this.audioCtx.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(100,t); f.frequency.linearRampToValueAtTime(600,t+dur); const g=this.audioCtx.createGain(); g.gain.setValueAtTime(0.1,t); g.gain.exponentialRampToValueAtTime(0.8,t+dur-0.1); g.gain.linearRampToValueAtTime(0,t+dur); n.connect(f); f.connect(g); g.connect(this.audioCtx.destination); n.start(); } catch(e){}
+      }
+      playVictory() {
+        try { this.initAudio(); const t=this.audioCtx.currentTime; [523.25,659.25,783.99,1046.50].forEach(f=>{ const o=this.audioCtx.createOscillator(); const g=this.audioCtx.createGain(); o.frequency.value=f; o.type='triangle'; g.gain.setValueAtTime(0.1,t); g.gain.exponentialRampToValueAtTime(0.001,t+1.5); o.connect(g); g.connect(this.audioCtx.destination); o.start(); o.stop(t+1.5); }); } catch(e){}
+      }
+      startConfetti() {
+        const canvas = document.getElementById('confettiCanvas'); if(!canvas)return; this.confettiCtx=canvas.getContext('2d'); canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+        const colors=['#f44336','#e91e63','#9c27b0','#673ab7','#3f51b5','#2196f3','#03a9f4','#00bcd4','#009688','#4CAF50','#8BC34A','#CDDC39','#FFEB3B','#FFC107','#FF9800','#FF5722'];
+        const particles=[]; for(let i=0;i<300;i++) particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height-canvas.height,r:Math.random()*6+4,d:Math.random()*300+10,color:colors[Math.floor(Math.random()*colors.length)],tilt:Math.floor(Math.random()*10)-10,tiltAngleIncremental:Math.random()*0.07+0.05,tiltAngle:0});
+        const render=()=>{ this.confettiCtx.clearRect(0,0,canvas.width,canvas.height); particles.forEach((p,i)=>{ p.tiltAngle+=p.tiltAngleIncremental; p.y+=(Math.cos(p.d)+3+p.r/2)/2; p.tilt=Math.sin(p.tiltAngle-i/3)*15; this.confettiCtx.beginPath(); this.confettiCtx.lineWidth=p.r; this.confettiCtx.strokeStyle=p.color; this.confettiCtx.moveTo(p.x+p.tilt+p.r/2,p.y); this.confettiCtx.lineTo(p.x+p.tilt,p.y+p.tilt+p.r/2); this.confettiCtx.stroke(); if(p.y>canvas.height)particles[i]={...p,x:Math.random()*canvas.width,y:-10}; }); this.confettiAnimId=requestAnimationFrame(render); }; render();
+      }
+      stopConfetti() { if(this.confettiAnimId) cancelAnimationFrame(this.confettiAnimId); const c=document.getElementById('confettiCanvas'); if(c&&this.confettiCtx)this.confettiCtx.clearRect(0,0,c.width,c.height); }
     }
 
-    function refreshParticipantsTable(){
-      const tbody = document.querySelector('#participantsTable tbody'); tbody.innerHTML='';
-      let entries = Object.entries(participants).sort((a,b)=>a[0].localeCompare(b[0]));
-      if(selectedName) entries = entries.filter(([n])=>n===selectedName);
-      
-      entries.forEach(([name, nums], i) => {
-        const sum = nums.reduce((a,b)=>a+b,0);
-        const tr = document.createElement('tr');
-        const tdIdx=document.createElement('td'); tdIdx.textContent=String(i+1);
-        const tdName=document.createElement('td'); tdName.textContent=name;
-        const tdNums=document.createElement('td'); tdNums.textContent=`[${nums.join(', ')}]`;
-        const tdSum=document.createElement('td'); tdSum.textContent=String(sum);
-        const tdActions=document.createElement('td'); tdActions.className='actions';
-        const btnDel=document.createElement('button'); btnDel.className='btn-danger'; btnDel.textContent='Deletar'; btnDel.addEventListener('click', ()=> deleteParticipant(name));
-        tdActions.appendChild(btnDel);
-        tr.append(tdIdx,tdName,tdNums,tdSum,tdActions); tbody.appendChild(tr);
-      });
-    }
+    // --- CONTROLLER (Coordenação) ---
+    class RifaController {
+      constructor(model, view) {
+        this.model = model;
+        this.view = view;
+      }
 
-    function renderNumbersGrid(){
-      const grid = document.getElementById('numbersGrid'); grid.innerHTML='';
-      for(let i=1;i<=300;i++){
-        const owner = numberToOwner.get(i); const div=document.createElement('div');
-        const isSelected = selectedName && owner===selectedName;
-        div.className = 'num ' + (owner ? 'assigned' : 'available') + (!isSelected && selectedName ? ' dimmed' : '');
-        div.textContent=i;
-        if(owner){ div.style.background=colorForName(owner); const tip=document.createElement('div'); tip.className='tooltip'; tip.textContent=owner; div.appendChild(tip); }
-        grid.appendChild(div);
+      init() {
+        this.model.load();
+        this.view.initTheme(this.model.theme);
+        this.view.renderAll(this.model);
+        this.bindEvents();
+        
+        // Proteção de saída
+        window.addEventListener('beforeunload', (e) => { e.preventDefault(); e.returnValue = 'Deseja sair?'; });
+      }
+
+      bindEvents() {
+        // Seleção Global
+        this.view.elements.globalSelect.addEventListener('change', (e) => {
+          this.model.selectedName = e.target.value;
+          this.view.renderAll(this.model);
+        });
+
+        // Adicionar Participante
+        document.getElementById('btnAddParticipant').addEventListener('click', () => this.handleAddParticipant());
+
+        // Adicionar Números
+        document.getElementById('btnAdd').addEventListener('click', () => this.handleAddNumbers());
+        document.getElementById('btnClear').addEventListener('click', () => { document.getElementById('numbersInput').value=''; document.getElementById('addFeedback').textContent=''; });
+
+        // Deletar
+        document.getElementById('btnDelete').addEventListener('click', () => {
+          const name = this.view.elements.deleteSelect.value;
+          if(name) this.handleDelete(name);
+        });
+        // Deleção via tabela (Event Delegation)
+        this.view.elements.participantsTableBody.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-delete]');
+          if(btn) this.handleDelete(btn.dataset.delete);
+        });
+
+        // Renomear
+        document.getElementById('btnRename').addEventListener('click', () => this.handleRename(this.model.selectedName, document.getElementById('renameInput').value));
+        document.getElementById('btnRenameDrop').addEventListener('click', () => this.handleRename(this.view.elements.renameSelect.value, document.getElementById('renameInputDrop').value));
+
+        // Preço e Tema
+        this.view.elements.priceInput.addEventListener('input', (e) => {
+          this.model.price = parseFloat(e.target.value) || 0;
+          this.model.saveSettings();
+          this.view.updateBadges(this.model);
+        });
+        this.view.elements.themeBtn.addEventListener('click', () => {
+          this.model.theme = this.model.theme === 'dark' ? 'light' : 'dark';
+          this.model.saveSettings();
+          this.view.initTheme(this.model.theme);
+        });
+
+        // Filtros e Busca
+        document.getElementById('tableFilterInput').addEventListener('input', (e) => this.view.renderTable(this.model, e.target.value));
+        document.getElementById('searchNumberInput').addEventListener('input', (e) => this.handleSearchNumber(e.target.value));
+
+        // Sistema
+        document.getElementById('btnReset').addEventListener('click', () => { if(confirm('Resetar para o estado inicial?')) { this.model.reset(); this.view.renderAll(this.model); } });
+        document.getElementById('btnWipe').addEventListener('click', () => { if(confirm('⚠️ PERIGO: Apagar TUDO?')) { if(confirm('Certeza absoluta?')) { this.model.wipe(); this.view.renderAll(this.model); alert('Sistema limpo.'); } } });
+        document.getElementById('btnReload').addEventListener('click', () => window.location.reload());
+
+        // Exportação / Importação
+        document.getElementById('btnExport').addEventListener('click', () => this.exportJSON());
+        document.getElementById('btnImport').addEventListener('click', () => this.importJSON());
+        document.getElementById('importFile').addEventListener('change', (e) => {
+          const file = e.target.files[0]; if(!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => { document.getElementById('importTextarea').value = ev.target.result; this.importJSON(); };
+          reader.readAsText(file);
+        });
+        
+        // WhatsApp & CSV
+        document.getElementById('btnExportWhatsapp').addEventListener('click', () => this.whatsappSelected());
+        document.getElementById('btnExportWhatsappSold').addEventListener('click', () => this.whatsappSold());
+        document.getElementById('btnExportWhatsappAvail').addEventListener('click', () => this.whatsappAvail());
+        document.getElementById('btnExportCsvAll').addEventListener('click', () => this.exportCSV('all'));
+        document.getElementById('btnExportCsvSel').addEventListener('click', () => this.exportCSV('sel'));
+
+        // Sorteio
+        document.getElementById('btnDrawWinner').addEventListener('click', () => this.performDraw(false));
+        document.getElementById('btnTestDraw').addEventListener('click', () => this.performDraw(true));
+
+        // Modais Auxiliares
+        document.getElementById('btnOpenAvailableModal').addEventListener('click', () => { document.getElementById('modalBackdrop').style.display='flex'; this.renderModalList(); });
+        document.getElementById('btnShowAll').addEventListener('click', () => {
+          this.model.forceShowMainGrid = !this.model.forceShowMainGrid;
+          this.view.renderAll(this.model);
+        });
+        document.getElementById('filterInput').addEventListener('input', () => this.renderModalList());
+        document.getElementById('sortSelect').addEventListener('change', () => this.renderModalList());
+      }
+
+      // --- Lógica dos Handlers ---
+      handleAddParticipant() {
+        const name = document.getElementById('newParticipantInput').value.trim();
+        const numsText = document.getElementById('newParticipantNumbers').value.trim();
+        const fb = document.getElementById('addPartFeedback');
+        if(!name) { fb.textContent='Nome inválido.'; return; }
+        
+        let nums = [];
+        if(numsText) {
+          nums = Utils.parseNumbersInput(numsText).filter(Utils.clampRange);
+          // Verificar conflitos
+          const conflicts = nums.filter(n => this.model.numberToOwner.has(n));
+          if(conflicts.length > 0) {
+            if(!confirm(`Números já possuem dono: ${conflicts.join(', ')}. Transferir para ${name}?`)) return;
+            conflicts.forEach(n => this.model.removeNumberFromOwner(this.model.numberToOwner.get(n), n));
+          }
+        }
+
+        if(this.model.addParticipant(name, nums)) {
+          this.model.selectedName = name;
+          this.view.renderAll(this.model);
+          document.getElementById('newParticipantInput').value = '';
+          document.getElementById('newParticipantNumbers').value = '';
+          fb.textContent = 'Adicionado com sucesso.';
+        } else {
+          fb.textContent = 'Participante já existe.';
+        }
+      }
+
+      handleDelete(name) {
+        if(confirm(`Deletar "${name}"?`)) {
+          this.model.deleteParticipant(name);
+          this.view.renderAll(this.model);
+        }
+      }
+
+      handleRename(oldName, newName) {
+        if(!oldName || !newName) return;
+        if(confirm(`Renomear "${oldName}" para "${newName}"?`)) {
+          if(this.model.renameParticipant(oldName, newName)) {
+            this.view.renderAll(this.model);
+            document.getElementById('renameInput').value='';
+            document.getElementById('renameInputDrop').value='';
+          } else { alert('Erro ao renomear (nome inválido ou já existe).'); }
+        }
+      }
+
+      handleAddNumbers() {
+        const mode = document.getElementById('addMode').value;
+        const fb = document.getElementById('addFeedback');
+        if(!this.model.selectedName) { fb.textContent='Selecione alguém.'; return; }
+
+        let toAdd = [];
+        if(mode === 'manual') {
+          toAdd = Utils.parseNumbersInput(document.getElementById('numbersInput').value);
+        } else {
+          const rnd = this.model.assignRandomAvailable();
+          if(rnd) toAdd = [rnd];
+          else { fb.textContent='Sem números disponíveis.'; return; }
+        }
+
+        const valid = [];
+        for(const n of toAdd) {
+          if(!Utils.clampRange(n)) continue;
+          if(this.model.numberToOwner.has(n)) {
+            const owner = this.model.numberToOwner.get(n);
+            if(owner === this.model.selectedName) continue;
+            if(confirm(`Número ${n} é de "${owner}". Transferir?`)) {
+              this.model.removeNumberFromOwner(owner, n);
+              valid.push(n);
+            }
+          } else { valid.push(n); }
+        }
+
+        if(valid.length > 0) {
+          this.model.addNumbersToParticipant(this.model.selectedName, valid);
+          this.view.renderAll(this.model);
+          fb.textContent = `Adicionados: [${valid.join(', ')}]`;
+        } else { fb.textContent = 'Nenhum número adicionado.'; }
+      }
+
+      handleSearchNumber(val) {
+        const num = parseInt(val);
+        const res = document.getElementById('searchNumberResult');
+        if(isNaN(num)) { res.textContent=''; return; }
+        if(!Utils.clampRange(num)) { res.textContent='Fora do intervalo.'; return; }
+        const owner = this.model.numberToOwner.get(num);
+        res.innerHTML = owner ? `Dono do ${num}: <strong style="color:var(--accent)">${owner}</strong>` : `O número ${num} está livre.`;
+      }
+
+      performDraw(isTest) {
+        const sold = Array.from(this.model.numberToOwner.keys());
+        if(sold.length === 0) { alert('Nada vendido.'); return; }
+        
+        this.view.stopConfetti();
+        const overlay = document.getElementById('drawOverlay');
+        const numDisplay = document.getElementById('drawNumber');
+        const nameDisplay = document.getElementById('drawName');
+        const title = overlay.querySelector('h2');
+        
+        overlay.style.display = 'flex';
+        document.getElementById('closeDraw').style.display = 'none';
+        title.textContent = isTest ? 'Testando...' : 'Sorteando...';
+        nameDisplay.textContent = '';
+        numDisplay.style.color = 'var(--accent)';
+        numDisplay.style.transform = 'scale(1)';
+
+        let duration = 3000, intervalTime = 50, elapsed = 0;
+        this.view.playDrumRoll(duration);
+
+        const interval = setInterval(() => {
+          numDisplay.textContent = sold[Math.floor(Math.random() * sold.length)];
+          elapsed += intervalTime;
+          if(elapsed >= duration) {
+            clearInterval(interval);
+            this.view.playVictory();
+            this.view.startConfetti();
+            
+            const winnerNum = sold[Math.floor(Math.random() * sold.length)];
+            const winnerName = this.model.numberToOwner.get(winnerNum);
+            
+            numDisplay.textContent = winnerNum;
+            numDisplay.style.color = '#fbbf24';
+            numDisplay.style.transform = 'scale(1.3)';
+            nameDisplay.textContent = isTest ? `Teste: ${winnerName}` : `Ganhador: ${winnerName}`;
+            title.textContent = isTest ? 'Teste Concluído' : '🎉 Vencedor! 🎉';
+            document.getElementById('closeDraw').style.display = 'block';
+          }
+        }, intervalTime);
+      }
+
+      // --- Exportações ---
+      exportJSON() {
+        const blob = new Blob([JSON.stringify(this.model.participants,null,2)], {type:'application/json'});
+        const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='rifa_backup.json'; a.click();
+      }
+      importJSON() {
+        try {
+          const obj = JSON.parse(document.getElementById('importTextarea').value);
+          this.model.participants = obj; this.model.rebuildMap(); this.model.save();
+          this.view.renderAll(this.model);
+          document.getElementById('importFeedback').textContent = 'Importado com sucesso.';
+        } catch(e) { document.getElementById('importFeedback').textContent = 'JSON Inválido.'; }
+      }
+      exportCSV(type) {
+        let rows = [['Participante','Qtd','Soma','Numeros']];
+        let entries = Object.entries(this.model.participants);
+        if(type === 'sel') {
+          if(!this.model.selectedName) { alert('Selecione alguém.'); return; }
+          entries = entries.filter(([n]) => n === this.model.selectedName);
+        }
+        entries.forEach(([name, nums]) => {
+          rows.push([name, nums.length, nums.reduce((a,b)=>a+b,0), nums.join(' ')]);
+        });
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const a = document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='rifa.csv'; a.click();
+      }
+      whatsappSelected() {
+        if(!this.model.selectedName) return alert('Selecione alguém.');
+        const nums = this.model.participants[this.model.selectedName];
+        window.open(`https://wa.me/?text=${encodeURIComponent(`Olá *${this.model.selectedName}*! Seus números: *${nums.join(', ')}*. Boa sorte! 🍀`)}`, '_blank');
+      }
+      whatsappSold() {
+        const sold = Array.from(this.model.numberToOwner.keys()).sort((a,b)=>a-b);
+        if(!sold.length) return alert('Nada vendido.');
+        window.open(`https://wa.me/?text=${encodeURIComponent(`Vendidos (${sold.length}): ${sold.join(', ')}`)}`, '_blank');
+      }
+      whatsappAvail() {
+        const avail = this.model.getAvailableNumbers();
+        if(!avail.length) return alert('Tudo vendido!');
+        window.open(`https://wa.me/?text=${encodeURIComponent(`Disponíveis (${avail.length}): ${avail.join(', ')}`)}`, '_blank');
+      }
+      renderModalList() {
+        const filter = document.getElementById('filterInput').value;
+        const sort = document.getElementById('sortSelect').value;
+        let avail = this.model.getAvailableNumbers();
+        if(filter) avail = avail.filter(n => String(n).includes(filter));
+        avail.sort((a,b) => sort==='asc' ? a-b : b-a);
+        
+        const container = document.getElementById('pillContainer');
+        container.innerHTML = avail.map(n => `<span class="pill">${n}</span>`).join('');
+        document.getElementById('modalInfo').textContent = `Disponíveis: ${avail.length}`;
       }
     }
 
-    function populateAllSelects(){
-      const names = Object.keys(participants).sort((a,b)=>a.localeCompare(b));
-      const globalSel = document.getElementById('globalSelect');
-      globalSel.innerHTML = ['<option value="">Nenhum (selecionar)</option>', ...names.map(n=>`<option value="${n}">${n}</option>`)].join('');
-      const deleteSel = document.getElementById('deleteSelect');
-      deleteSel.innerHTML = ['<option value="">Nenhum</option>', ...names.map(n=>`<option value="${n}">${n}</option>`)].join('');
-      const renameSel = document.getElementById('renameSelect');
-      renameSel.innerHTML = ['<option value="">Nenhum</option>', ...names.map(n=>`<option value="${n}">${n}</option>`)].join('');
-      const currentOpt = [...globalSel.options].find(o=>o.value===selectedName);
-      globalSel.value = currentOpt ? selectedName : '';
-      deleteSel.value = selectedName && names.includes(selectedName) ? selectedName : '';
-      renameSel.value = selectedName && names.includes(selectedName) ? selectedName : '';
-    }
-
-    function init(){
-      const saved = localStorage.getItem('rifa.participants');
-      if(saved){ try{ const obj=JSON.parse(saved); if(obj&&typeof obj==='object') participants=obj; else participants=deepCopy(INITIAL_PARTICIPANTS);} catch{ participants=deepCopy(INITIAL_PARTICIPANTS);} }
-      else { participants = deepCopy(INITIAL_PARTICIPANTS); try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); }catch{} }
-      rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary(); showOrHideMainGrid();
-
-      document.getElementById('addMode').addEventListener('change', (e)=>{ document.getElementById('manualBlock').style.display = (e.target.value==='manual')?'block':'none'; });
-      document.getElementById('btnAdd').addEventListener('click', ()=>{ const mode=document.getElementById('addMode').value; const nums=parseNumbersInput(document.getElementById('numbersInput').value); addToSelected(mode, nums); });
-      document.getElementById('btnClear').addEventListener('click', ()=>{ document.getElementById('numbersInput').value=''; document.getElementById('addFeedback').textContent=''; });
-      document.getElementById('btnListAvailable').addEventListener('click', listAvailableNumbers);
-      document.getElementById('btnOpenAvailableModal').addEventListener('click', openModal);
-      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
-      document.getElementById('btnCloseModalFooter').addEventListener('click', closeModal);
-      document.getElementById('filterInput').addEventListener('input', renderModalList);
-      document.getElementById('sortSelect').addEventListener('change', renderModalList);
-      document.getElementById('btnCopyList').addEventListener('click', copyModalList);
-      document.getElementById('btnDownloadCsvAvail').addEventListener('click', downloadModalCsv);
-
-      document.getElementById('btnExport').addEventListener('click', exportJSON);
-      document.getElementById('btnExportCsvAll').addEventListener('click', exportCSVAll);
-      document.getElementById('btnExportCsvSel').addEventListener('click', exportCSVSelected);
-      document.getElementById('btnExportWhatsapp').addEventListener('click', exportWhatsApp);
-      document.getElementById('btnExportWhatsappSold').addEventListener('click', exportWhatsAppSold);
-      document.getElementById('btnExportWhatsappAvail').addEventListener('click', exportWhatsAppAvail);
-      document.getElementById('btnDrawWinner').addEventListener('click', () => performDraw(false));
-      document.getElementById('btnTestDraw').addEventListener('click', () => performDraw(true));
-      
-      document.getElementById('importFile').addEventListener('change', (e) => {
-        const file = e.target.files[0]; if(!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => { document.getElementById('importTextarea').value = ev.target.result; importJSONFromTextarea(); };
-        reader.readAsText(file);
-      });
-
-      document.getElementById('btnImport').addEventListener('click', importJSONFromTextarea);
-      document.getElementById('btnSaveLocal').addEventListener('click', saveToLocal);
-      document.getElementById('btnLoadLocal').addEventListener('click', loadFromLocal);
-      document.getElementById('btnReset').addEventListener('click', resetToInitial);
-      document.getElementById('btnReload').addEventListener('click', () => window.location.reload());
-      document.getElementById('btnDelete').addEventListener('click', ()=>{ const name=document.getElementById('deleteSelect').value; if(!name){ document.getElementById('deleteFeedback').textContent='Selecione um participante para deletar.'; return; } deleteParticipant(name); });
-      document.getElementById('btnAddParticipant').addEventListener('click', addNewParticipant);
-      document.getElementById('btnRename').addEventListener('click', renameSelected);
-      document.getElementById('btnRenameDrop').addEventListener('click', renameByDropdown);
-      document.getElementById('globalSelect').addEventListener('change', (e)=>{ selectedName = e.target.value; updateSelectedSummary(); refreshParticipantsTable(); renderNumbersGrid(); showOrHideMainGrid(); });
-
-      // Proteção para evitar fechamento acidental
-      window.addEventListener('beforeunload', (e) => {
-        e.preventDefault(); e.returnValue = 'Deseja sair? Certifique-se de ter baixado o Backup (JSON) se fez alterações importantes.';
-      });
-    }
-
-    document.addEventListener('DOMContentLoaded', init);
+    // --- INICIALIZAÇÃO ---
+    document.addEventListener('DOMContentLoaded', () => {
+      const app = new RifaController(new RifaModel(), new RifaView());
+      app.init();
+    });
   </script>
 </body>
 </html>
