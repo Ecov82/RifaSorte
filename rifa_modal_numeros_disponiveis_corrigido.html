@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerenciador de Rifa (1–300) — Modal de Números Disponíveis (Corrigido)</title>
+  <style>
+    :root { --bg-grad-start:#7c3aed; --bg-grad-end:#22d3ee; --card-bg:rgba(255,255,255,0.88); --text-dark:#0f172a; --text-light:#334155; --border:#e2e8f0; --accent:#10b981; --danger:#ef4444; --warning:#f59e0b; --primary1:#6366f1; --primary2:#06b6d4; }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Helvetica Neue",Arial,"Noto Sans";color:var(--text-dark);background:linear-gradient(135deg,var(--bg-grad-start),var(--bg-grad-end));background-attachment:fixed}
+    header{padding:24px 20px 8px;text-align:center;color:#fff}
+    header h1{margin:0 0 6px;font-weight:800;letter-spacing:.3px}
+    header p{margin:0;opacity:.9}
+    .container{max-width:1150px;margin:0 auto;padding:20px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+    .card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:0 6px 24px rgba(0,0,0,.12);backdrop-filter:blur(6px)}
+    h2{font-size:1.25rem;margin:0 0 12px} .muted{color:var(--text-light);font-size:.92rem}
+    label{display:block;font-weight:600;margin:10px 0 6px}
+    input[type=text],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);outline:none;background:#fff;color:var(--text-dark)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    button{cursor:pointer;border:none;border-radius:10px;padding:10px 14px;font-weight:700;color:white;background:linear-gradient(135deg,var(--primary1),var(--primary2));box-shadow:0 4px 14px rgba(2,132,199,.35);transition:transform .05s,box-shadow .2s}
+    button:hover{box-shadow:0 6px 18px rgba(2,132,199,.45)} button:active{transform:scale(.98)}
+    .btn-outline{background:transparent;color:var(--text-dark);border:1px solid var(--border)}
+    .btn-danger{background:linear-gradient(135deg,var(--danger),#dc2626)} .btn-warning{background:linear-gradient(135deg,var(--warning),#f59e0b);color:#111827} .btn-success{background:linear-gradient(135deg,var(--accent),#059669)}
+    .table{width:100%;border-collapse:collapse} .table th,.table td{border-bottom:1px solid var(--border);padding:8px 6px;text-align:left} .table th{font-size:.9rem;color:var(--text-light)}
+    .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:.82rem;border:1px solid var(--border);background:#fff}
+    .section-title{display:flex;justify-content:space-between;align-items:baseline}
+    .numbers-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:8px}
+    .num{padding:8px 6px;border-radius:10px;font-weight:700;text-align:center;border:1px solid var(--border);background:#fff;position:relative}
+    .num.assigned{color:#111827} .num.available{color:#0f172a;opacity:.25}
+    .num.dimmed{opacity:.22}
+    .tooltip{position:absolute;left:50%;top:-8px;transform:translate(-50%,-100%);background:#111827;color:#fff;padding:5px 8px;border-radius:8px;font-size:.75rem;white-space:nowrap;display:none}
+    .num:hover .tooltip{display:block}
+    footer{color:#fff;text-align:center;padding:20px;opacity:.85}
+    .actions button{padding:6px 10px;font-size:.85rem}
+    .hidden{display:none !important}
+    /* Modal styles */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:1000}
+    .modal{width:min(800px,calc(100% - 40px));background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden}
+    .modal-header{padding:14px 16px;background:linear-gradient(135deg,var(--primary1),var(--primary2));color:#fff;display:flex;align-items:center;justify-content:space-between}
+    .modal-header h3{margin:0;font-size:1.1rem}
+    .modal-body{padding:16px}
+    .modal-footer{padding:12px 16px;background:#f8fafc;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+    .pill{display:inline-block;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:999px;padding:6px 10px;margin:4px;font-size:.9rem}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .controls input{flex:1}
+    .close-x{cursor:pointer;background:transparent;border:none;color:#fff;font-size:1.2rem}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Gerenciador de Rifa</h1>
+    <p>Selecione um participante para visualizar. Com "Nenhum" selecionado, tudo fica oculto.</p>
+  </header>
+
+  <div class="container">
+    <section class="card" id="sec-chooser">
+      <div class="section-title">
+        <h2>Seleção de Participante</h2>
+        <span class="badge" id="chosenCountBadge">Carregando…</span>
+      </div>
+      <label for="globalSelect">Participante</label>
+      <select id="globalSelect"></select>
+      <p class="muted">Dica: escolha <strong>Nenhum</strong> para ocultar; ao escolher um nome, mostramos apenas os dados desse participante.</p>
+
+      <div class="row" style="margin-top:10px">
+        <button id="btnOpenAvailableModal" class="btn-outline">Números disponíveis (globais)</button>
+      </div>
+
+      <hr style="margin:14px 0; border:none; border-top:1px solid var(--border);" />
+      <div class="row">
+        <div style="flex:1; min-width:260px;">
+          <label for="newParticipantInput">Adicionar participante</label>
+          <input type="text" id="newParticipantInput" placeholder="Digite o nome do participante" />
+        </div>
+        <div style="flex:1; min-width:260px;">
+          <label for="newParticipantNumbers">Números iniciais (opcional)</label>
+          <input type="text" id="newParticipantNumbers" placeholder="Ex: 10, 20, 30" />
+        </div>
+        <button id="btnAddParticipant" class="btn-success">Adicionar participante</button>
+      </div>
+      <p class="muted" id="addPartFeedback"></p>
+
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1; min-width:260px;">
+          <label for="renameInput">Renomear participante (aplica ao selecionado)</label>
+          <input type="text" id="renameInput" placeholder="Digite o novo nome" />
+        </div>
+        <button id="btnRename" class="btn-warning">Renomear participante</button>
+      </div>
+      <p class="muted" id="renameFeedback"></p>
+
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1; min-width:260px;">
+          <label for="renameSelect">Renomear por dropdown (selecionar quem renomear)</label>
+          <select id="renameSelect"></select>
+        </div>
+        <div style="flex:1; min-width:260px;">
+          <label for="renameInputDrop">Novo nome (para o selecionado no dropdown)</label>
+          <input type="text" id="renameInputDrop" placeholder="Digite o novo nome" />
+        </div>
+        <button id="btnRenameDrop" class="btn-warning">Renomear (dropdown)</button>
+      </div>
+      <p class="muted" id="renameDropFeedback"></p>
+
+      <div class="row" style="margin-top:10px">
+        <div style="flex:1; min-width:260px;">
+          <label for="deleteSelect">Deletar participante</label>
+          <select id="deleteSelect"></select>
+        </div>
+        <button class="btn-danger" id="btnDelete">Deletar participante</button>
+      </div>
+      <p class="muted" id="deleteFeedback"></p>
+    </section>
+
+    <!-- FIX: combine classes instead of duplicate attribute -->
+    <div class="grid hidden" id="mainGrid">
+      <section class="card" id="sec-add">
+        <div class="section-title"><h2>Adicionar números para o participante selecionado</h2></div>
+        <div class="row"><label for="addMode"><strong>Como deseja adicionar os números?</strong></label>
+          <select id="addMode"><option value="manual">Digitar manualmente (separados por vírgula)</option><option value="auto">Gerar um número disponível automaticamente</option></select>
+        </div>
+        <div id="manualBlock"><label for="numbersInput">Números escolhidos (1–300, separados por vírgula)</label><input type="text" id="numbersInput" placeholder="Ex.: 10, 12, 26" /></div>
+        <div class="row" style="margin-top:10px"><button id="btnAdd">Adicionar ao selecionado</button><button class="btn-outline" id="btnClear">Limpar campos</button></div>
+        <p class="muted" id="addFeedback"></p>
+      </section>
+
+      <section class="card" id="sec-sum">
+        <h2>Resumo do participante selecionado</h2>
+        <p class="muted" id="sumFeedback"></p>
+        <div class="row" style="margin-top:10px"><button id="btnListAvailable" class="btn-outline">Listar números disponíveis</button></div>
+        <p class="muted" id="availFeedback"></p>
+      </section>
+
+      <section class="card" id="sec-list">
+        <div class="section-title"><h2>Visualização filtrada</h2>
+          <div class="row">
+            <button class="btn-warning" id="btnExport">Exportar JSON</button>
+            <button class="btn-outline" id="btnExportCsvAll">Exportar CSV (todos)</button>
+            <button class="btn-outline" id="btnExportCsvSel">Exportar CSV (selecionado)</button>
+            <button class="btn-success" id="btnDrawWinner">🍀 Sortear Ganhador</button>
+            <button class="btn-danger" id="btnReset">Resetar (estado inicial)</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;margin-top:8px">
+          <table class="table" id="participantsTable">
+            <thead><tr><th>#</th><th>Participante</th><th>Números</th><th>Soma</th><th>Ações</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px"><label for="importTextarea">Importar JSON</label>
+          <textarea id="importTextarea" rows="5" placeholder='{"Nome":[1,2,3]}'></textarea>
+          <div class="row" style="margin-top:8px"><button class="btn-success" id="btnImport">Importar</button><button class="btn-outline" id="btnSaveLocal">Salvar no navegador</button><button class="btn-outline" id="btnLoadLocal">Carregar do navegador</button></div>
+          <p class="muted" id="importFeedback"></p>
+        </div>
+      </section>
+
+      <section class="card" id="sec-map">
+        <h2>Mapa dos números (1–300)</h2>
+        <p class="muted">Com um participante selecionado, destacamos apenas os números dele; os demais ficam atenuados.</p>
+        <div class="numbers-grid" id="numbersGrid"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Modal: Números disponíveis (globais) -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Números disponíveis (globais)</h3>
+        <button class="close-x" id="btnCloseModal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="controls">
+          <input type="text" id="filterInput" placeholder="Filtrar números (ex.: 2 para 2, 12, 20, 21…)" />
+          <select id="sortSelect">
+            <option value="asc">Ordenar crescente</option>
+            <option value="desc">Ordenar decrescente</option>
+          </select>
+          <button class="btn-outline" id="btnCopyList">Copiar lista</button>
+          <button class="btn-outline" id="btnDownloadCsvAvail">Baixar CSV</button>
+        </div>
+        <p class="muted" id="modalInfo"></p>
+        <div id="pillContainer"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" id="btnCloseModalFooter">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Sorteio (Animação) -->
+  <div id="drawOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.92);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:2000;">
+    <h2 style="font-size:2.5rem;margin-bottom:20px;text-align:center;">Sorteando...</h2>
+    <div id="drawNumber" style="font-size:8rem;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;">---</div>
+    <div id="drawName" style="font-size:2rem;margin-top:20px;font-weight:600;text-align:center;"></div>
+    <button id="closeDraw" class="btn-outline" style="margin-top:40px;display:none;border-color:#fff;color:#fff;font-size:1.2rem;padding:10px 24px;" onclick="document.getElementById('drawOverlay').style.display='none'">Fechar</button>
+  </div>
+
+  <footer><p>Estado inicial gravado no localStorage automaticamente. Somente visível após escolher participante.</p></footer>
+
+  <script>
+    const INITIAL_PARTICIPANTS = {
+      'Juliana': [10, 12, 26, 41, 46],
+      'Eduardo': [16, 22, 34, 35, 36, 37, 52, 53, 58, 64, 66, 67, 76, 77, 78, 81, 82, 86, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 102, 103, 104, 105, 106, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 121, 122, 123, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 152, 153, 154, 157, 158, 159, 160, 161, 164, 165, 166, 167, 168, 169, 176, 177, 178, 179, 180, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 197, 198, 199, 207, 208],
+      'Marquinho': [33, 51, 54, 61, 62, 63, 87, 98, 126, 127, 128, 129, 130, 146, 156, 162, 175, 195, 206, 219, 222, 284, 290, 298],
+      'Thais': [8, 13, 14, 21, 29],
+      'Dani': [1, 2, 3, 4, 5, 6, 7, 9, 11, 120],
+      'Amanda': [15, 20, 30, 100, 150],
+      'Layla': [25, 27, 28, 31, 40, 42, 45, 47, 99, 101],
+      'Tati': [18, 56, 125, 220, 300],
+      'Gislaine': [24, 163, 181, 221, 285],
+      'Flavia': [19, 23, 57, 74, 299],
+      'Leticia': [39, 72, 124, 196, 289],
+      'Edna(Marcia)': [71, 107, 149],
+      'Sogra da marcia': [17, 55],
+      'Adriana': [170, 171, 172, 173, 174, 201, 202, 203, 204, 205],
+      'Cris': [32, 38, 43, 44, 48, 49, 50, 59, 60, 65, 68, 69, 70, 73, 75, 79, 80, 84, 85, 93, 147, 148, 151, 155, 200],
+      'Keyla': [211, 215, 227, 230, 295]
+    };
+
+    let participants = {};
+    let numberToOwner = new Map();
+    let selectedName = '';
+
+    const clampRange = (num) => Number.isInteger(num) && num >= 1 && num <= 300;
+    const deepCopy = (obj) => JSON.parse(JSON.stringify(obj));
+
+    function rebuildOwnerMap(){
+      numberToOwner.clear();
+      Object.entries(participants).forEach(([name, nums]) => {
+        [...new Set(nums)].sort((a,b)=>a-b).forEach(n => numberToOwner.set(n, name));
+      });
+    }
+    function updateChosenCountBadge(){
+      document.getElementById('chosenCountBadge').textContent = `Total de números escolhidos: ${numberToOwner.size} de 300`;
+    }
+    function colorForName(name){ let hash=0; for(let i=0;i<name.length;i++){ hash=name.charCodeAt(i)+((hash<<5)-hash);} const hue=Math.abs(hash)%360; return `hsl(${hue},80%,70%)`; }
+    function assignSingleAvailableNumber(){ const chosen=new Set([...numberToOwner.keys()]); const available=[]; for(let i=1;i<=300;i++){ if(!chosen.has(i)) available.push(i);} if(available.length===0) return null; return available[Math.floor(Math.random()*available.length)]; }
+    function parseNumbersInput(text){ if(!text) return []; return text.split(',').map(s=>s.trim()).filter(Boolean).map(Number).filter(n=>!Number.isNaN(n)).sort((a,b)=>a-b); }
+
+    function showOrHideMainGrid(){
+      const grid = document.getElementById('mainGrid');
+      if(!selectedName || selectedName==='') { grid.classList.add('hidden'); } else { grid.classList.remove('hidden'); }
+    }
+
+    function addToSelected(mode, manualNumbers){
+      const feedback = document.getElementById('addFeedback'); feedback.textContent='';
+      if(!selectedName){ feedback.textContent='Selecione um participante primeiro.'; return; }
+      let numbersToProcess = [];
+      if (mode==='manual'){
+        numbersToProcess = manualNumbers; if(numbersToProcess.length===0){ feedback.textContent='Modo manual sem números válidos.'; return; }
+      } else if (mode==='auto'){
+        const gen = assignSingleAvailableNumber(); if(gen===null){ feedback.textContent='Não há números disponíveis.'; return; } numbersToProcess=[gen]; feedback.textContent=`Número ${gen} gerado e atribuído automaticamente.`;
+      } else { feedback.textContent='Opção inválida.'; return; }
+
+      const validForThis = [];
+      for(const num of numbersToProcess){
+        if(!clampRange(num)) continue;
+        if(numberToOwner.has(num)){
+          const currentOwner = numberToOwner.get(num);
+          if(currentOwner===selectedName){ validForThis.push(num); }
+          else if(confirm(`Número ${num} já é de \"${currentOwner}\". Transferir para \"${selectedName}\"?`)){
+            participants[currentOwner] = (participants[currentOwner]||[]).filter(n=>n!==num);
+            numberToOwner.set(num, selectedName); validForThis.push(num);
+          }
+        } else { validForThis.push(num); numberToOwner.set(num, selectedName); }
+      }
+      if(validForThis.length===0){ feedback.textContent='Nenhum número válido foi adicionado/transferido.'; return; }
+      participants[selectedName] = Array.from(new Set([...(participants[selectedName]||[]), ...validForThis])).sort((a,b)=>a-b);
+
+      rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary();
+      try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); }catch{}
+      feedback.textContent = `Adicionados ao participante \"${selectedName}\": [${validForThis.join(', ')}].`;
+    }
+
+    function updateSelectedSummary(){
+      const fb = document.getElementById('sumFeedback');
+      if(!selectedName){ fb.textContent='Selecione um participante acima.'; return; }
+      const nums = participants[selectedName] || []; const total = nums.reduce((acc,n)=>acc+n,0);
+      fb.textContent = `Participante: ${selectedName} | Números: [${nums.join(', ')}] | Soma: ${total}`;
+    }
+
+    function computeAvailableNumbers(){
+      const chosen = new Set([...numberToOwner.keys()]);
+      const available = [];
+      for(let i=1;i<=300;i++){ if(!chosen.has(i)) available.push(i); }
+      return available;
+    }
+
+    function listAvailableNumbers(){
+      const available = computeAvailableNumbers();
+      const fb=document.getElementById('availFeedback');
+      const count=available.length; if(count===0){ fb.textContent='Todos os números foram escolhidos!'; return; }
+      fb.textContent = `Números disponíveis: ${count} de 300.`; if(count<20){ fb.textContent += ` Restantes: [${available.join(', ')}]`; }
+    }
+
+    // ===== Modal logic =====
+    function openModal(){ document.getElementById('modalBackdrop').style.display='flex'; renderModalList(); }
+    function closeModal(){ document.getElementById('modalBackdrop').style.display='none'; }
+    function escapeRegex(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+    function renderModalList(){
+      const pills = document.getElementById('pillContainer'); const info = document.getElementById('modalInfo'); const filterRaw = document.getElementById('filterInput').value.trim(); const order = document.getElementById('sortSelect').value;
+      let avail = computeAvailableNumbers();
+      // Harden filter to avoid invalid regex
+      if(filterRaw){ const safe = escapeRegex(filterRaw); const re = new RegExp(safe); avail = avail.filter(n => re.test(String(n))); }
+      avail.sort((a,b)=> order==='asc' ? a-b : b-a);
+      pills.innerHTML='';
+      info.textContent = `Disponíveis: ${avail.length} de 300.`;
+      if(avail.length===0){ pills.innerHTML='<p class="muted">Nenhum número disponível.</p>'; return; }
+      const frag = document.createDocumentFragment();
+      avail.forEach(n => { const sp = document.createElement('span'); sp.className='pill'; sp.textContent=n; frag.appendChild(sp); });
+      pills.appendChild(frag);
+    }
+    async function copyModalList(){
+      const pills = [...document.querySelectorAll('#pillContainer .pill')].map(el=>el.textContent);
+      const text = pills.join(', ');
+      try{ await navigator.clipboard.writeText(text); alert('Lista copiada para a área de transferência.'); } catch{ alert('Não foi possível copiar.'); }
+    }
+    function downloadModalCsv(){
+      const pills = [...document.querySelectorAll('#pillContainer .pill')].map(el=>el.textContent);
+      const rows = [['Numero'], ...pills.map(v=>[v])];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='numeros_disponiveis.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function exportCSVAll(){
+      const rows = [['Participante','Quantidade','Soma','Números']];
+      const entries = Object.entries(participants).sort((a,b)=>a[0].localeCompare(b[0]));
+      for(const [name, nums] of entries){
+        const qtd = nums.length; const soma = nums.reduce((a,b)=>a+b,0);
+        rows.push([name, String(qtd), String(soma), nums.join(', ')]);
+      }
+      const csv = rows.map(r => r.map(field => '"'+String(field).replace(/"/g,'""')+'"').join(',')).join('\n');
+      const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='rifa_participants_all.csv'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function exportCSVSelected(){
+      if(!selectedName){ alert('Selecione um participante para exportar CSV.'); return; }
+      const nums = participants[selectedName] || []; const qtd = nums.length; const soma = nums.reduce((a,b)=>a+b,0);
+      const rows = [['Participante','Quantidade','Soma','Números'], [selectedName, String(qtd), String(soma), nums.join(', ')]];
+      const csv = rows.map(r => r.map(field => '"'+String(field).replace(/"/g,'""')+'"').join(',')).join('\n');
+      const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download=`rifa_${selectedName}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function exportJSON(){ const dataStr=JSON.stringify(participants,null,2); const blob=new Blob([dataStr],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='rifa_participants.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
+
+    function importJSONFromTextarea(){ const text=document.getElementById('importTextarea').value; const fb=document.getElementById('importFeedback'); fb.textContent='';
+      try{ const obj=JSON.parse(text); if(!obj||typeof obj!=='object'){ fb.textContent='JSON inválido.'; return; }
+        for(const [name, nums] of Object.entries(obj)){ if(!Array.isArray(nums)){ fb.textContent=`Participante \"${name}\" não possui array de números.`; return; } for(const n of nums){ if(!clampRange(n)){ fb.textContent=`Número inválido ${n} em \"${name}\".`; return; } } }
+        participants=obj; rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary();
+        try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); fb.textContent='JSON importado e salvo no navegador.'; }catch{ fb.textContent='JSON importado (falha ao salvar no navegador).'; }
+      }catch(e){ fb.textContent='Erro ao analisar JSON.'; }
+    }
+
+    function saveToLocal(){ try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); document.getElementById('importFeedback').textContent='Dados salvos no navegador.'; }catch{ document.getElementById('importFeedback').textContent='Não foi possível salvar no navegador.'; } }
+    function loadFromLocal(){ const fb=document.getElementById('importFeedback'); const data=localStorage.getItem('rifa.participants'); if(!data){ fb.textContent='Nada salvo no navegador.'; return; }
+      try{ const obj=JSON.parse(data); if(obj&&typeof obj==='object'){ participants=obj; rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary(); fb.textContent='Dados carregados do navegador.'; } else { fb.textContent='Formato inválido nos dados salvos.'; } }catch{ fb.textContent='Erro ao ler JSON salvo.'; }
+    }
+    function resetToInitial(){ if(!confirm('Resetar para o estado inicial gravado?')) return; participants=deepCopy(INITIAL_PARTICIPANTS); rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary(); try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); }catch{} document.getElementById('importFeedback').textContent='Reset concluído e salvo.'; }
+
+    function renameSelected(){
+      const fb = document.getElementById('renameFeedback'); fb.textContent='';
+      const newName = (document.getElementById('renameInput').value || '').trim();
+      if(!selectedName){ fb.textContent='Selecione um participante primeiro.'; return; }
+      if(!newName){ fb.textContent='Digite um novo nome válido.'; return; }
+      if(newName === selectedName){ fb.textContent='O novo nome é igual ao atual.'; return; }
+      if(participants.hasOwnProperty(newName)){ fb.textContent='Já existe um participante com esse nome.'; return; }
+      const ok = confirm(`Renomear \"${selectedName}\" para \"${newName}\"?`);
+      if(!ok){ fb.textContent='Renomeação cancelada.'; return; }
+      const nums = participants[selectedName] || [];
+      delete participants[selectedName];
+      participants[newName] = nums;
+      numberToOwner.forEach((owner, num) => { if(owner === selectedName) numberToOwner.set(num, newName); });
+      selectedName = newName;
+      rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary();
+      try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); fb.textContent='Participante renomeado com sucesso.'; }catch{ fb.textContent='Participante renomeado (falha ao salvar no navegador).'; }
+      document.getElementById('renameInput').value='';
+    }
+
+    function renameByDropdown(){
+      const fb = document.getElementById('renameDropFeedback'); fb.textContent='';
+      const fromName = document.getElementById('renameSelect').value;
+      const newName = (document.getElementById('renameInputDrop').value || '').trim();
+      if(!fromName){ fb.textContent='Escolha um participante no dropdown.'; return; }
+      if(!newName){ fb.textContent='Digite um novo nome válido.'; return; }
+      if(newName === fromName){ fb.textContent='O novo nome é igual ao atual.'; return; }
+      if(participants.hasOwnProperty(newName)){ fb.textContent='Já existe um participante com esse nome.'; return; }
+      const ok = confirm(`Renomear \"${fromName}\" para \"${newName}\"?`);
+      if(!ok){ fb.textContent='Renomeação cancelada.'; return; }
+      const nums = participants[fromName] || [];
+      delete participants[fromName];
+      participants[newName] = nums;
+      numberToOwner.forEach((owner, num) => { if(owner === fromName) numberToOwner.set(num, newName); });
+      if(selectedName === fromName){ selectedName = newName; }
+      rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary();
+      try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); fb.textContent='Participante renomeado com sucesso (dropdown).'; }catch{ fb.textContent='Renomeado (falha ao salvar no navegador).'; }
+      document.getElementById('renameInputDrop').value='';
+    }
+
+    function deleteParticipant(name){ const fb=document.getElementById('deleteFeedback'); fb.textContent=''; if(!name||!participants.hasOwnProperty(name)){ fb.textContent='Participante não encontrado.'; return; } const nums=participants[name]||[]; const ok=confirm(`Deletar \"${name}\" e seus números (${nums.length})?`); if(!ok) return; for(const n of nums){ if(numberToOwner.has(n)) numberToOwner.delete(n);} delete participants[name]; if(selectedName===name) selectedName=''; rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary(); try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); fb.textContent='Participante deletado com sucesso.'; }catch{ fb.textContent='Participante deletado (falha ao salvar no navegador).'; } showOrHideMainGrid(); }
+
+    let audioCtx = null;
+    function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+
+    function playDrumRoll(durationMs) {
+      try {
+        initAudio();
+        const t = audioCtx.currentTime;
+        const dur = durationMs / 1000;
+        const bufferSize = audioCtx.sampleRate * dur;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1);
+        
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(100, t);
+        filter.frequency.linearRampToValueAtTime(600, t + dur);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.1, t);
+        gain.gain.exponentialRampToValueAtTime(0.8, t + dur - 0.1);
+        gain.gain.linearRampToValueAtTime(0, t + dur);
+        
+        noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+        noise.start();
+      } catch(e) { console.warn('Audio error', e); }
+    }
+
+    function playVictory() {
+      try {
+        initAudio();
+        const t = audioCtx.currentTime;
+        [523.25, 659.25, 783.99, 1046.50].forEach(freq => {
+          const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+          osc.frequency.value = freq; osc.type = 'triangle';
+          g.gain.setValueAtTime(0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(); osc.stop(t + 1.5);
+        });
+      } catch(e) {}
+    }
+
+    function drawWinner(){
+      const soldNumbers = Array.from(numberToOwner.keys());
+      if(soldNumbers.length === 0){ alert('Nenhum número vendido ainda.'); return; }
+      
+      const overlay = document.getElementById('drawOverlay');
+      const numDisplay = document.getElementById('drawNumber');
+      const nameDisplay = document.getElementById('drawName');
+      const closeBtn = document.getElementById('closeDraw');
+      const title = overlay.querySelector('h2');
+      
+      overlay.style.display = 'flex';
+      closeBtn.style.display = 'none';
+      title.textContent = 'Sorteando...';
+      nameDisplay.textContent = '';
+      numDisplay.style.transform = 'scale(1)';
+      numDisplay.style.color = 'var(--accent)';
+      
+      let duration = 3000; 
+      let intervalTime = 50;
+      let elapsed = 0;
+      
+      playDrumRoll(duration);
+      const interval = setInterval(() => {
+        const randNum = soldNumbers[Math.floor(Math.random() * soldNumbers.length)];
+        numDisplay.textContent = randNum;
+        elapsed += intervalTime;
+        
+        if(elapsed >= duration){
+          clearInterval(interval);
+          playVictory();
+          const winnerNum = soldNumbers[Math.floor(Math.random() * soldNumbers.length)];
+          const winnerName = numberToOwner.get(winnerNum);
+          
+          numDisplay.textContent = winnerNum;
+          numDisplay.style.color = '#fbbf24'; // Gold
+          numDisplay.style.transform = 'scale(1.3)';
+          numDisplay.style.transition = 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+          
+          nameDisplay.textContent = `Ganhador(a): ${winnerName}`;
+          title.textContent = '🎉 Temos um Vencedor! 🎉';
+          closeBtn.style.display = 'block';
+        }
+      }, intervalTime);
+    }
+
+    function addNewParticipant(){
+      const input = document.getElementById('newParticipantInput');
+      const numsInput = document.getElementById('newParticipantNumbers');
+      const fb = document.getElementById('addPartFeedback');
+      const name = (input.value || '').trim();
+      const numsText = (numsInput.value || '').trim();
+      fb.textContent='';
+      if(!name){ fb.textContent='Digite um nome válido.'; return; }
+      if(participants.hasOwnProperty(name)){ fb.textContent='Este participante já existe.'; return; }
+      
+      let initialNums = [];
+      if(numsText){
+        initialNums = parseNumbersInput(numsText).filter(clampRange);
+        const conflicts = [];
+        for(const n of initialNums){
+          if(numberToOwner.has(n)) conflicts.push({num: n, owner: numberToOwner.get(n)});
+        }
+        if(conflicts.length > 0){
+          const msg = `Alguns números já possuem dono:\n` + conflicts.map(c => `${c.num} (${c.owner})`).join(', ') + `\n\nDeseja transferi-los para ${name}?`;
+          if(!confirm(msg)){ fb.textContent='Operação cancelada (conflito de números).'; return; }
+          conflicts.forEach(c => {
+            const owner = c.owner;
+            if(participants[owner]) participants[owner] = participants[owner].filter(x => x !== c.num);
+          });
+        }
+      }
+
+      participants[name] = initialNums;
+      rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects();
+      try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); fb.textContent='Participante adicionado com sucesso.'; }catch{ fb.textContent='Participante adicionado (falha ao salvar no navegador).'; }
+      selectedName = name; document.getElementById('globalSelect').value = name; input.value=''; numsInput.value='';
+      refreshParticipantsTable(); renderNumbersGrid(); updateSelectedSummary(); showOrHideMainGrid();
+    }
+
+    function refreshParticipantsTable(){
+      const tbody = document.querySelector('#participantsTable tbody'); tbody.innerHTML='';
+      let entries = Object.entries(participants).sort((a,b)=>a[0].localeCompare(b[0]));
+      if(selectedName) entries = entries.filter(([n])=>n===selectedName);
+      
+      entries.forEach(([name, nums], i) => {
+        const sum = nums.reduce((a,b)=>a+b,0);
+        const tr = document.createElement('tr');
+        const tdIdx=document.createElement('td'); tdIdx.textContent=String(i+1);
+        const tdName=document.createElement('td'); tdName.textContent=name;
+        const tdNums=document.createElement('td'); tdNums.textContent=`[${nums.join(', ')}]`;
+        const tdSum=document.createElement('td'); tdSum.textContent=String(sum);
+        const tdActions=document.createElement('td'); tdActions.className='actions';
+        const btnDel=document.createElement('button'); btnDel.className='btn-danger'; btnDel.textContent='Deletar'; btnDel.addEventListener('click', ()=> deleteParticipant(name));
+        tdActions.appendChild(btnDel);
+        tr.append(tdIdx,tdName,tdNums,tdSum,tdActions); tbody.appendChild(tr);
+      });
+    }
+
+    function renderNumbersGrid(){
+      const grid = document.getElementById('numbersGrid'); grid.innerHTML='';
+      for(let i=1;i<=300;i++){
+        const owner = numberToOwner.get(i); const div=document.createElement('div');
+        const isSelected = selectedName && owner===selectedName;
+        div.className = 'num ' + (owner ? 'assigned' : 'available') + (!isSelected && selectedName ? ' dimmed' : '');
+        div.textContent=i;
+        if(owner){ div.style.background=colorForName(owner); const tip=document.createElement('div'); tip.className='tooltip'; tip.textContent=owner; div.appendChild(tip); }
+        grid.appendChild(div);
+      }
+    }
+
+    function populateAllSelects(){
+      const names = Object.keys(participants).sort((a,b)=>a.localeCompare(b));
+      const globalSel = document.getElementById('globalSelect');
+      globalSel.innerHTML = ['<option value="">Nenhum (selecionar)</option>', ...names.map(n=>`<option value="${n}">${n}</option>`)].join('');
+      const deleteSel = document.getElementById('deleteSelect');
+      deleteSel.innerHTML = ['<option value="">Nenhum</option>', ...names.map(n=>`<option value="${n}">${n}</option>`)].join('');
+      const renameSel = document.getElementById('renameSelect');
+      renameSel.innerHTML = ['<option value="">Nenhum</option>', ...names.map(n=>`<option value="${n}">${n}</option>`)].join('');
+      const currentOpt = [...globalSel.options].find(o=>o.value===selectedName);
+      globalSel.value = currentOpt ? selectedName : '';
+      deleteSel.value = selectedName && names.includes(selectedName) ? selectedName : '';
+      renameSel.value = selectedName && names.includes(selectedName) ? selectedName : '';
+    }
+
+    function init(){
+      const saved = localStorage.getItem('rifa.participants');
+      if(saved){ try{ const obj=JSON.parse(saved); if(obj&&typeof obj==='object') participants=obj; else participants=deepCopy(INITIAL_PARTICIPANTS);} catch{ participants=deepCopy(INITIAL_PARTICIPANTS);} }
+      else { participants = deepCopy(INITIAL_PARTICIPANTS); try{ localStorage.setItem('rifa.participants', JSON.stringify(participants)); }catch{} }
+      rebuildOwnerMap(); updateChosenCountBadge(); populateAllSelects(); renderNumbersGrid(); updateSelectedSummary(); showOrHideMainGrid();
+
+      document.getElementById('addMode').addEventListener('change', (e)=>{ document.getElementById('manualBlock').style.display = (e.target.value==='manual')?'block':'none'; });
+      document.getElementById('btnAdd').addEventListener('click', ()=>{ const mode=document.getElementById('addMode').value; const nums=parseNumbersInput(document.getElementById('numbersInput').value); addToSelected(mode, nums); });
+      document.getElementById('btnClear').addEventListener('click', ()=>{ document.getElementById('numbersInput').value=''; document.getElementById('addFeedback').textContent=''; });
+      document.getElementById('btnListAvailable').addEventListener('click', listAvailableNumbers);
+      document.getElementById('btnOpenAvailableModal').addEventListener('click', openModal);
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      document.getElementById('btnCloseModalFooter').addEventListener('click', closeModal);
+      document.getElementById('filterInput').addEventListener('input', renderModalList);
+      document.getElementById('sortSelect').addEventListener('change', renderModalList);
+      document.getElementById('btnCopyList').addEventListener('click', copyModalList);
+      document.getElementById('btnDownloadCsvAvail').addEventListener('click', downloadModalCsv);
+
+      document.getElementById('btnExport').addEventListener('click', exportJSON);
+      document.getElementById('btnExportCsvAll').addEventListener('click', exportCSVAll);
+      document.getElementById('btnExportCsvSel').addEventListener('click', exportCSVSelected);
+      document.getElementById('btnDrawWinner').addEventListener('click', drawWinner);
+      document.getElementById('btnImport').addEventListener('click', importJSONFromTextarea);
+      document.getElementById('btnSaveLocal').addEventListener('click', saveToLocal);
+      document.getElementById('btnLoadLocal').addEventListener('click', loadFromLocal);
+      document.getElementById('btnReset').addEventListener('click', resetToInitial);
+      document.getElementById('btnDelete').addEventListener('click', ()=>{ const name=document.getElementById('deleteSelect').value; if(!name){ document.getElementById('deleteFeedback').textContent='Selecione um participante para deletar.'; return; } deleteParticipant(name); });
+      document.getElementById('btnAddParticipant').addEventListener('click', addNewParticipant);
+      document.getElementById('btnRename').addEventListener('click', renameSelected);
+      document.getElementById('btnRenameDrop').addEventListener('click', renameByDropdown);
+      document.getElementById('globalSelect').addEventListener('change', (e)=>{ selectedName = e.target.value; updateSelectedSummary(); refreshParticipantsTable(); renderNumbersGrid(); showOrHideMainGrid(); });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
